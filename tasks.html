@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BNB EXTRA - Task Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- General Reset & Fonts (Cyber Theme) --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            padding-bottom: 100px; color: white;
+            padding-top: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Security CSS */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in; }
+
+        /* --- Main Container --- */
+        .container {
+            width: 95%; max-width: 450px;
+            background: rgba(15, 15, 30, 0.85); backdrop-filter: blur(15px);
+            border-radius: 25px; padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15); 
+            border: 1px solid var(--neon-blue);
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-top: 20px;
+            margin-bottom: 80px; /* Extra space for bottom nav */
+        }
+
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* --- Header --- */
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 25px; padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .header h1 { 
+            font-size: 24px; font-weight: 800; margin: 0; letter-spacing: 1px; 
+            font-family: 'Orbitron'; color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        .countdown-badge {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-pink);
+            padding: 6px 12px; border-radius: 20px;
+            font-size: 13px; font-weight: bold; color: var(--neon-pink);
+            box-shadow: 0 0 10px rgba(188, 19, 254, 0.3);
+            display: flex; align-items: center; gap: 6px; font-family: monospace;
+        }
+
+        /* --- Stats Row --- */
+        .stats-row { 
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 25px; 
+        }
+        .stat-card {
+            padding: 15px; border-radius: 18px; text-align: center; position: relative; overflow: hidden;
+            transition: 0.3s; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .stat-card.active { 
+            border-color: var(--neon-green); 
+            box-shadow: 0 0 15px rgba(10, 255, 104, 0.3); 
+            background: rgba(10, 255, 104, 0.1);
+        }
+        .stat-card h2 { font-size: 12px; opacity: 0.8; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #ddd; }
+        .stat-card p { font-size: 24px; font-weight: 800; margin: 0; color: white; font-family: 'Orbitron'; }
+        
+        /* --- Task Cards --- */
+        .task-card {
+            background: rgba(20, 20, 30, 0.95); color: white;
+            padding: 20px; border-radius: 20px; margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); 
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: all 0.3s; text-align: center;
+            position: relative;
+        }
+        .task-card:hover { transform: translateY(-3px); border-color: var(--neon-pink); }
+
+        .product-image {
+            width: 120px; height: 120px; object-fit: contain; 
+            border-radius: 10px; margin: 0 auto 15px auto; display: block;
+            border: 1px solid rgba(255,255,255,0.2); background: #000;
+        }
+        
+        .task-name { 
+            font-weight: 800; font-size: 18px; color: white; 
+            font-family: 'Orbitron'; margin-bottom: 5px;
+        }
+        
+        .order-id { font-size: 13px; color: var(--neon-blue); margin-bottom: 10px; letter-spacing: 1px; font-family: monospace; }
+        .task-commission { font-size: 16px; color: var(--neon-green); font-weight: bold; margin-bottom: 15px; text-shadow: 0 0 5px var(--neon-green); }
+
+        .address-box {
+            background: rgba(255,255,255,0.05); border: 1px dashed #777;
+            padding: 12px; border-radius: 8px; font-size: 13px; color: #ccc;
+            margin-bottom: 20px; position: relative; text-align: left;
+            line-height: 1.4;
+        }
+        .copy-btn {
+            position: absolute; right: 5px; top: 5px;
+            background: var(--neon-blue); border: none; color: black;
+            padding: 5px 10px; border-radius: 4px; font-size: 11px; font-weight: bold;
+            cursor: pointer; transition: 0.2s;
+        }
+        .copy-btn:hover { background: white; box-shadow: 0 0 10px white; }
+
+        .btn-proceed {
+            width: 100%; padding: 14px; background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            border: none; border-radius: 50px; font-weight: bold; color: white;
+            font-family: 'Orbitron'; font-size: 15px; cursor: pointer;
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.4); text-transform: uppercase;
+        }
+        
+        .task-card.pending { opacity: 0.8; border-left: 4px solid var(--neon-blue); text-align: left; display: flex; align-items: center; gap: 15px; padding: 15px; }
+        .task-card.completed { opacity: 0.6; border-left: 4px solid var(--neon-green); text-align: left; display: flex; align-items: center; gap: 15px; padding: 15px; }
+        .task-card.expired { opacity: 0.5; border-left: 4px solid #ff4757; text-align: left; display: flex; align-items: center; gap: 15px; padding: 15px; }
+        
+        .simple-img { width: 50px; height: 50px; border-radius: 8px; }
+
+        .empty-state { text-align: center; padding: 40px 20px; background: rgba(255,255,255,0.02); border-radius: 20px; border: 1px dashed rgba(255,255,255,0.2); }
+        .empty-state i { font-size: 40px; color: #444; margin-bottom: 15px; }
+
+       /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(5, 5, 16, 0.95); backdrop-filter: blur(10px);
+            display: flex; justify-content: space-around; padding: 15px;
+            box-shadow: 0 -5px 20px rgba(0, 243, 255, 0.1); 
+            border-top: 1px solid rgba(0, 243, 255, 0.2); border-radius: 20px 20px 0 0;
+            z-index: 999;
+        }
+        .nav-item {
+            color: #666; text-decoration: none; display: flex; flex-direction: column;
+            align-items: center; gap: 4px; font-size: 12px; transition: 0.3s;
+        }
+        .nav-item i { font-size: 20px; margin-bottom: 2px; }
+        .nav-item.active { color: var(--neon-blue); font-weight: bold; text-shadow: 0 0 10px var(--neon-blue); }
+        .nav-item.active i { transform: translateY(-3px); }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); display: none; 
+            align-items: center; justify-content: center;
+            z-index: 2000; backdrop-filter: blur(8px);
+        }
+        .modal-content {
+            background: #111; padding: 25px; border-radius: 20px;
+            text-align: center; width: 85%; max-width: 320px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+            border: 1px solid var(--neon-pink); color: white;
+            animation: zoomIn 0.3s ease;
+        }
+        @keyframes zoomIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 15px; font-family: 'Orbitron'; color: var(--neon-blue); }
+        .address-input {
+            width: 100%; padding: 12px; border-radius: 8px; background: #222;
+            border: 1px solid #444; color: white; margin-bottom: 15px; font-family: monospace;
+        }
+        .dispatch-btn {
+            background: var(--neon-green); color: black; border: none;
+            padding: 10px 20px; border-radius: 50px; font-weight: bold; cursor: pointer; width: 100%;
+            font-family: 'Orbitron'; box-shadow: 0 0 15px rgba(10, 255, 104, 0.4);
+        }
+
+        /* --- STYLISH TOAST NOTIFICATIONS --- */
+        #toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 3000;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            min-width: 250px; padding: 12px 18px; border-radius: 10px;
+            background: rgba(15, 15, 30, 0.95);
+            color: white; font-family: 'Rajdhani', sans-serif;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            display: flex; align-items: center; gap: 12px;
+            animation: slideInToast 0.4s ease forwards;
+            border-left: 4px solid;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toast.success { border-left-color: var(--neon-green); box-shadow: 0 0 15px rgba(10, 255, 104, 0.2); }
+        .toast i { font-size: 20px; color: var(--neon-green); }
+        .toast-content strong { display: block; font-family: 'Orbitron'; font-size: 13px; }
+        
+        @keyframes slideInToast {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOutToast { to { opacity: 0; transform: translateX(20px); } }
+        
+    </style>
+</head>
+<body>
+<script>
+    // --- LOGIN CHECK ---
+    (function() {
+        const userData = sessionStorage.getItem('registeredUser');
+        if (!userData || userData === 'null') {
+            document.body.style.display = 'none'; 
+            window.location.href = 'login.html';
+        } else {
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        }
+    })();
+</script>
+    
+    <div id="toast-container"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Daily Tasks</h1>
+            <div class="countdown-badge">
+                <i class="fa-regular fa-clock"></i> <span id="countdown">00:00:00</span>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card stat-ready active" onclick="switchTab('INCOMPLETE')" id="filter-INCOMPLETE">
+                <h2>Pending</h2>
+                <p id="ready-count">0</p>
+            </div>
+            <div class="stat-card" onclick="switchTab('PENDING')" id="filter-PENDING">
+                <h2>Processing</h2>
+                <p id="pending-count">0</p>
+            </div>
+            <div class="stat-card" onclick="switchTab('COMPLETED')" id="filter-COMPLETED">
+                <h2>Completed</h2>
+                <p id="completed-count">0</p>
+            </div>
+            <div class="stat-card" onclick="switchTab('EXPIRED')" id="filter-EXPIRED">
+                <h2>Expired</h2>
+                <p id="expired-count">0</p>
+            </div>
+        </div>
+        
+        <div id="task-list-container"></div>
+    </div>
+
+    <div id="dispatchModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-title">Confirm Dispatch</div>
+            <p style="font-size:12px; color:#aaa; margin-bottom:10px;">Paste the customer address below to confirm shipment.</p>
+            <input type="text" id="addressInput" class="address-input" placeholder="Paste address here...">
+            <input type="hidden" id="currentTaskId">
+            <input type="hidden" id="correctAddress">
+            <div style="display:flex; gap:10px;">
+                <button class="dispatch-btn" onclick="closeDispatchModal()" style="background:#333; color:white; box-shadow:none;">Cancel</button>
+                <button class="dispatch-btn" onclick="confirmDispatch()">Dispatch</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="completionModal" class="modal-overlay">
+        <div class="modal-content" style="border-color:var(--neon-green);">
+            <div style="font-size:40px; color:var(--neon-green); margin-bottom:10px;"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="modal-title">Task Completed!</div>
+            <div style="font-size:24px; font-weight:bold; color:var(--neon-blue); margin-bottom:20px;" id="popupCommissionAmount"></div>
+            <button class="dispatch-btn" onclick="hideTaskCompletionPopup()">Collect</button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="home.html" class="nav-item"><i class="fa-solid fa-house"></i> <span>Home</span></a>
+        <a href="tasks.html" class="nav-item active"><i class="fa-solid fa-list-check"></i> <span>Tasks</span></a>
+        <a href="team.html" class="nav-item"><i class="fa-solid fa-users"></i> <span>Team</span></a>
+        <a href="plans.html" class="nav-item"><i class="fa-solid fa-gem"></i> <span>Plans</span></a>
+        <a href="me.html" class="nav-item"><i class="fa-solid fa-user"></i> <span>Me</span></a>
+    </nav>
+
+    <script>
+        // --- DATA & CONFIG ---
+        const PLAN_RATES = {
+            'Level 0': { cost: 0, tasks: 0, totalPercent: 0 },
+            'VIP 1': { cost: 5.00, tasks: 2, totalPercent: 0.10 }, 
+            'VIP 2': { cost: 10.00, tasks: 3, totalPercent: 0.12 }, 
+            'VIP 3': { cost: 25.00, tasks: 4, totalPercent: 0.16 }, 
+            'VIP 4': { cost: 50.00, tasks: 5, totalPercent: 0.20 }, 
+        };
+        
+        const ALL_PRODUCTS = [
+            "Golden Wrist Watch", "Nike Air Jordan", "Samsung S24 Ultra", "Gucci Handbag", 
+            "Sony Headphones", "MacBook Pro", "RayBan Aviator", "JBL Speaker", 
+            "Apple Watch", "Gaming Mouse"
+        ];
+        
+        const USA_ADDRESSES = [
+            "123 Maple Ave, Springfield, IL 62704",
+            "456 Oak St, Austin, TX 73301",
+            "789 Pine Rd, Seattle, WA 98101",
+            "321 Elm Blvd, Miami, FL 33101",
+            "654 Cedar Ln, Denver, CO 80201",
+            "987 Birch Dr, Boston, MA 02108"
+        ];
+
+        const USER_DATA_KEY = 'registeredUser';
+        const START_HOUR = 9; 
+        const EXPIRY_DURATION_MS = 60 * 60 * 1000; // 1 Hour
+
+        let userTasks = [];
+        let currentTab = 'INCOMPLETE'; 
+        
+        // --- HELPER FUNCTIONS ---
+        function getTaskStorageKey(email) {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === email);
+            return user ? 'tasks_' + user.uid : 'temp_tasks';
+        }
+
+        function getProductImageUrl(name) {
+            return `https://image.pollinations.ai/prompt/${encodeURIComponent(name)}%20product%20isolated%20dark%20background?width=150&height=150&nologo=true`;
+        }
+
+        function getRandomAddress() {
+            return USA_ADDRESSES[Math.floor(Math.random() * USA_ADDRESSES.length)];
+        }
+
+        function generateOrderId() {
+            return 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+        }
+
+        // --- STYLISH TOAST FUNCTION ---
+        function showToast(title, message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast success';
+            toast.innerHTML = `
+                <i class="fa-solid fa-circle-check"></i>
+                <div class="toast-content">
+                    <strong>${title}</strong>
+                    <span>${message}</span>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'fadeOutToast 0.5s forwards';
+                setTimeout(() => toast.remove(), 500);
+            }, 2500);
+        }
+
+        // --- TASK LOGIC ---
+        function initializeDailyTasks() { 
+            const sessionData = JSON.parse(sessionStorage.getItem(USER_DATA_KEY) || '{}');
+            const userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userData = userArray.find(u => u.email === sessionData.email);
+            
+            if (!userData) return;
+
+            const storageKey = getTaskStorageKey(sessionData.email);
+            const today = new Date().toISOString().split('T')[0];
+            const lastDate = localStorage.getItem('lastTaskDate_' + userData.uid);
+
+            if (lastDate === today) {
+                userTasks = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                let needsSave = false;
+                userTasks.forEach(task => {
+                    if (!task.orderId) { task.orderId = generateOrderId(); needsSave = true; }
+                    if (!task.address) { task.address = getRandomAddress(); needsSave = true; }
+                });
+                if (needsSave) localStorage.setItem(storageKey, JSON.stringify(userTasks));
+                renderTasks();
+                return;
+            }
+
+            const limit = PLAN_RATES[userData.vipLevel]?.tasks || 0;
+            const deposit = parseFloat(userData.balance || 0);
+            const totalProfit = deposit * (PLAN_RATES[userData.vipLevel]?.totalPercent || 0);
+            const perTask = limit > 0 ? (totalProfit / limit) : 0;
+            
+            let startTime = new Date();
+            startTime.setHours(START_HOUR, 0, 0, 0);
+
+            userTasks = [];
+            for (let i = 0; i < limit; i++) {
+                const prodName = ALL_PRODUCTS[Math.floor(Math.random() * ALL_PRODUCTS.length)];
+                userTasks.push({
+                    id: Date.now() + i,
+                    title: prodName,
+                    orderId: generateOrderId(),
+                    address: getRandomAddress(),
+                    commission: perTask.toFixed(4),
+                    status: 'INCOMPLETE',
+                    publishTime: startTime.getTime() + (i * 3600000), 
+                    dispatchTime: 0,
+                    finishTime: 0
+                });
+            }
+
+            localStorage.setItem('lastTaskDate_' + userData.uid, today);
+            localStorage.setItem(storageKey, JSON.stringify(userTasks));
+            renderTasks();
+        }
+
+        function openDispatchModal(taskId) {
+            const task = userTasks.find(t => t.id == taskId);
+            document.getElementById('currentTaskId').value = taskId;
+            document.getElementById('correctAddress').value = task.address;
+            document.getElementById('addressInput').value = '';
+            document.getElementById('dispatchModal').style.display = 'flex';
+        }
+
+        function closeDispatchModal() {
+            document.getElementById('dispatchModal').style.display = 'none';
+        }
+
+        function copyAddress(addr) {
+            navigator.clipboard.writeText(addr).then(() => {
+                showToast("COPIED", "Address copied to clipboard!");
+            });
+        }
+
+        function confirmDispatch() {
+            const taskId = document.getElementById('currentTaskId').value;
+            const inputAddr = document.getElementById('addressInput').value.trim();
+            const correctAddr = document.getElementById('correctAddress').value;
+
+            if (inputAddr !== correctAddr) {
+                alert("Address does not match! Please copy and paste correctly.");
+                return;
+            }
+
+            const task = userTasks.find(t => t.id == taskId);
+            task.status = 'PENDING';
+            task.dispatchTime = Date.now();
+            task.finishTime = Date.now() + (Math.random() * 300000 + 60000); 
+
+            const sessionData = JSON.parse(sessionStorage.getItem(USER_DATA_KEY));
+            localStorage.setItem(getTaskStorageKey(sessionData.email), JSON.stringify(userTasks));
+            
+            closeDispatchModal();
+            renderTasks();
+        }
+
+        function checkStatus() {
+            const now = Date.now();
+            let changed = false;
+            const sessionData = JSON.parse(sessionStorage.getItem(USER_DATA_KEY));
+            
+            if(!sessionData) return;
+
+            userTasks.forEach(task => {
+                if (task.status === 'INCOMPLETE' && now > task.publishTime + EXPIRY_DURATION_MS) {
+                    task.status = 'EXPIRED';
+                    changed = true;
+                }
+                if (task.status === 'PENDING' && now >= task.finishTime) {
+                    task.status = 'COMPLETED';
+                    changed = true;
+                    
+                    let users = JSON.parse(localStorage.getItem('users') || '[]');
+                    let uIdx = users.findIndex(u => u.email === sessionData.email);
+                    if (uIdx !== -1) {
+                        users[uIdx].profit = (parseFloat(users[uIdx].profit || 0) + parseFloat(task.commission)).toFixed(2);
+                        localStorage.setItem('users', JSON.stringify(users));
+                        showTaskCompletionPopup(parseFloat(task.commission).toFixed(2));
+                    }
+                }
+            });
+
+            if (changed) {
+                localStorage.setItem(getTaskStorageKey(sessionData.email), JSON.stringify(userTasks));
+                renderTasks();
+            }
+        }
+
+        function showTaskCompletionPopup(amount) {
+            document.getElementById('popupCommissionAmount').innerText = `+$${amount}`;
+            document.getElementById('completionModal').style.display = 'flex';
+        }
+        function hideTaskCompletionPopup() {
+            document.getElementById('completionModal').style.display = 'none';
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('task-list-container');
+            const now = Date.now();
+            
+            const counts = {
+                INCOMPLETE: userTasks.filter(t => t.status === 'INCOMPLETE' && now >= t.publishTime).length,
+                PENDING: userTasks.filter(t => t.status === 'PENDING').length,
+                COMPLETED: userTasks.filter(t => t.status === 'COMPLETED').length,
+                EXPIRED: userTasks.filter(t => t.status === 'EXPIRED').length
+            };
+            
+            document.getElementById('ready-count').innerText = counts.INCOMPLETE;
+            document.getElementById('pending-count').innerText = counts.PENDING;
+            document.getElementById('completed-count').innerText = counts.COMPLETED;
+            document.getElementById('expired-count').innerText = counts.EXPIRED;
+
+            const list = userTasks.filter(t => {
+                if (now < t.publishTime) return false;
+                if (currentTab === 'INCOMPLETE') return t.status === 'INCOMPLETE';
+                return t.status === currentTab;
+            });
+
+            let html = '';
+            if (list.length === 0) {
+                html = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>No tasks here yet.</p></div>`;
+            } else {
+                list.forEach(t => {
+                    if (currentTab === 'INCOMPLETE') {
+                        html += `
+                        <div class="task-card">
+                            <img src="${getProductImageUrl(t.title)}" class="product-image">
+                            <div class="task-name">${t.title}</div>
+                            <div class="order-id">${t.orderId}</div>
+                            <div class="task-commission">Commission: +$${parseFloat(t.commission).toFixed(2)}</div>
+                            
+                            <div class="address-box">
+                                <strong>Ship To:</strong><br>${t.address}
+                                <button class="copy-btn" onclick="copyAddress('${t.address}')">COPY</button>
+                            </div>
+                            
+                            <button class="btn-proceed" onclick="openDispatchModal('${t.id}')">PROCEED TO DISPATCH</button>
+                        </div>`;
+                    } else {
+                        const statusColor = t.status === 'COMPLETED' ? 'var(--neon-green)' : (t.status === 'PENDING' ? 'var(--neon-pink)' : '#ff4757');
+                        const statusIcon = t.status === 'COMPLETED' ? 'fa-check' : (t.status === 'PENDING' ? 'fa-spinner fa-spin' : 'fa-xmark');
+                        
+                        html += `
+                        <div class="task-card ${t.status.toLowerCase()}">
+                            <img src="${getProductImageUrl(t.title)}" class="simple-img">
+                            <div style="flex-grow:1;">
+                                <div style="font-weight:bold; font-size:14px;">${t.title}</div>
+                                <div style="font-size:12px; color:${statusColor};">+ $${parseFloat(t.commission).toFixed(2)}</div>
+                            </div>
+                            <div style="font-size:20px; color:${statusColor};"><i class="fa-solid ${statusIcon}"></i></div>
+                        </div>`;
+                    }
+                });
+            }
+            container.innerHTML = html;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active'));
+            document.getElementById('filter-' + tab).classList.add('active');
+            renderTasks();
+        }
+
+        setInterval(() => {
+            const now = new Date();
+            const target = new Date(); target.setHours(9,0,0,0);
+            if(now > target) target.setDate(target.getDate()+1);
+            const diff = target - now;
+            const h = Math.floor(diff/3600000).toString().padStart(2,'0');
+            const m = Math.floor((diff%3600000)/60000).toString().padStart(2,'0');
+            const s = Math.floor((diff%60000)/1000).toString().padStart(2,'0');
+            document.getElementById('countdown').innerText = `${h}:${m}:${s}`;
+            checkStatus(); 
+        }, 1000);
+
+        document.addEventListener('DOMContentLoaded', initializeDailyTasks);
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deposit Log - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(15, 15, 30, 0.9);
+            --card-shadow: 0 0 25px rgba(0, 243, 255, 0.15); 
+            --active-item: var(--neon-blue);
+            --danger: #ff4757;
+            --success: #0aff68;
+            
+            /* FONT DEFINITION */
+            --font-display: 'Neuropol', 'Orbitron', monospace;
+            --font-body: 'Rajdhani', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-body); }
+        
+        body { 
+            display: flex; 
+            background-color: var(--bg-dark); 
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; 
+            background-position: center;
+            min-height: 100vh; 
+            padding: 20px 10px;
+            color: white;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.15; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* --- CONTAINER & HEADER --- */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+        .header {
+            color: var(--neon-pink);
+            font-family: var(--font-display);
+            font-size: 24px;
+            margin-bottom: 25px;
+            text-align: center;
+            text-shadow: 0 0 10px var(--neon-pink);
+            letter-spacing: 1px;
+        }
+        .back-link { 
+            position: absolute; 
+            top: 5px; 
+            left: 5px; 
+            color: var(--neon-blue); 
+            text-decoration: none;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+        .back-link:hover { text-shadow: 0 0 8px var(--neon-blue); }
+
+
+        /* --- TABLE & TOOLS --- */
+        .table-container { 
+            background: var(--glass-bg); 
+            padding: 20px; border-radius: 15px; 
+            box-shadow: var(--card-shadow); 
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            overflow-x: auto;
+        }
+        
+        /* Filter Buttons */
+        .filter-buttons { 
+            display: flex; margin-bottom: 20px; border-radius: 8px; 
+            overflow: hidden; border: 1px solid var(--neon-blue);
+        }
+        .filter-buttons a { 
+            flex: 1; text-align: center; padding: 12px; text-decoration: none; 
+            font-weight: 600; font-size: 13px; transition: 0.3s;
+            background: rgba(0, 0, 0, 0.6); 
+            color: var(--neon-blue);
+            font-family: var(--font-display);
+        }
+        .filter-buttons a:hover { background: rgba(0, 243, 255, 0.2); }
+        .filter-buttons .active-log { 
+            background: var(--neon-blue); 
+            color: var(--bg-dark); 
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .section-title { 
+            font-size: 18px; font-weight: bold; margin-bottom: 15px; 
+            color: var(--neon-green); 
+            border-left: 4px solid var(--neon-green); 
+            padding-left: 10px; 
+            font-family: var(--font-display);
+            text-shadow: 0 0 3px var(--neon-green);
+        }
+        
+        /* Search Bar */
+        .search-container { margin-bottom: 15px; position: relative; }
+        .search-container i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--neon-blue); }
+        .search-container input { 
+            width: 100%; padding: 12px 15px 12px 45px; 
+            border: 1px solid rgba(0, 243, 255, 0.3); 
+            border-radius: 8px; font-size: 14px; 
+            background: rgba(0, 0, 0, 0.4); color: white;
+            font-family: 'Rajdhani';
+        }
+        .search-container input:focus { outline: none; border-color: var(--neon-pink); box-shadow: 0 0 10px rgba(188, 19, 254, 0.3); }
+
+        /* Table Styles */
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; } 
+        th { 
+            background: rgba(0, 243, 255, 0.15); 
+            color: var(--neon-blue); 
+            text-align: left; padding: 15px; font-size: 13px; font-weight: 700; 
+            font-family: var(--font-display);
+            letter-spacing: 0.5px;
+        }
+        td { padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1); color: white; vertical-align: middle; font-size: 14px; }
+        
+        /* Status Badges */
+        .badge-status { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; font-family: 'Orbitron'; letter-spacing: 1px; }
+        .status-Approved { background: rgba(10, 255, 104, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .status-Rejected { background: rgba(255, 71, 87, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+        .status-Pending { background: rgba(255, 157, 0, 0.2); color: #ff9d00; border: 1px solid #ff9d00; }
+
+        
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <div class="container">
+        <a href="admin_home.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> </a>
+        <div class="header">TRANSACTION LOGS</div>
+
+        <div class="table-container">
+            
+            <div class="filter-buttons">
+                <a href="deposit_log.html" class="active-log"><i class="fa-solid fa-plus-circle"></i> Deposit Log</a>
+                <a href="withdraw_log.html"><i class="fa-solid fa-sack-dollar"></i> Withdraw Log</a>
+            </div>
+            
+            <div class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Deposit History</div>
+            
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="logSearchInput" placeholder="Search by UID..." onkeyup="loadDepositLog(this.value)">
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>User / UID</th>
+                        <th>Amount</th>
+                        <th>Plan & Method</th>
+                        <th>TxID</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="depositLogBody">
+                    <tr><td colspan="6" style="text-align:center; color:var(--neon-blue); padding:20px;">Loading transaction history...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+    </div>
+
+    <script>
+        // --- ANIMATION LOGIC ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolCount = 30; 
+        
+        function createSymbol(isInitial = false) {
+            const container = document.getElementById('symbolContainer');
+            if (!container) return; 
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else { span.style.animationDelay = '0s'; }
+            container.appendChild(span);
+            setTimeout(() => { span.remove(); }, duration * 1000);
+        }
+
+        // --- AUTH CHECK ---
+        (function() {
+            if (!sessionStorage.getItem('isAdminLoggedIn')) { 
+                window.location.href = 'admin_login.html'; 
+            }
+        })();
+
+        let ALL_USERS_DATA = JSON.parse(localStorage.getItem('users') || '[]');
+        
+        // --- HELPER FUNCTIONS ---
+        function getUserDetailsByUID(uid) {
+            return ALL_USERS_DATA.find(u => u.uid === uid);
+        }
+
+        // --- CORE LOGIC: LOAD DEPOSIT LOG ---
+        function loadDepositLog(searchTerm = '') {
+            const requests = JSON.parse(localStorage.getItem('depositRequests') || '[]');
+            const tbody = document.getElementById('depositLogBody');
+            
+            // Filter by UID/User Name
+            const filterTerm = searchTerm.toLowerCase().trim();
+            const filteredLog = requests.filter(req => {
+                if (filterTerm === '') return true;
+                
+                const userDetail = getUserDetailsByUID(req.uid);
+                const userName = (userDetail ? userDetail.fullName : 'Unknown').toLowerCase();
+                const uid = String(req.uid || '').toLowerCase();
+                
+                return uid.includes(filterTerm) || userName.includes(filterTerm);
+            });
+            
+            // Sort by date (Newest first)
+            filteredLog.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            let tableHTML = '';
+
+            filteredLog.forEach(req => {
+                const userDetail = getUserDetailsByUID(req.uid) || { fullName: 'Unknown User' };
+                // Handle status string possibly having spaces
+                const statusClass = (req.status || 'Pending').replace(/\s/g, ''); 
+                
+                tableHTML += `
+                    <tr>
+                        <td style="color:#aaa; font-size:12px;">${req.date || 'N/A'}</td>
+                        <td><strong style="color:var(--neon-blue);">${userDetail.fullName}</strong><br><small style="color:#aaa;">UID: <span style="font-family:monospace;">${req.uid}</span></small></td>
+                        <td style="color:var(--success); font-weight:bold; font-size:15px; font-family:'Rajdhani';">+$${parseFloat(req.amount).toFixed(2)}</td>
+                        <td>
+                           <strong style="color:var(--neon-pink);">${req.plan || 'Direct'}</strong><br><span style="color:#aaa; font-size:11px;">${req.method || 'N/A'}</span>
+                        </td>
+                        <td><small style="font-family:monospace; color:#ccc;">${req.txID || 'No ID'}</small></td>
+                        <td><span class="badge-status status-${statusClass}">${req.status}</span></td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = tableHTML === '' 
+                ? `<tr><td colspan="6" style="text-align:center; color:var(--neon-blue); padding:30px; font-family:'Orbitron';">No matching records found.</td></tr>` 
+                : tableHTML;
+        }
+
+        // --- FINAL EXECUTION ---
+        document.addEventListener("DOMContentLoaded", function() {
+            const container = document.getElementById('symbolContainer');
+            if (container) {
+                 for(let i=0; i<symbolCount; i++) createSymbol(true); 
+                 setInterval(() => { createSymbol(false); }, 500); 
+            }
+            ALL_USERS_DATA = JSON.parse(localStorage.getItem('users') || '[]');
+            loadDepositLog();
+        });
+        
+    </script>
+</body>
+</html>

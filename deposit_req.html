@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deposit Requests - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* (KEEPING THE EXACT SAME CSS YOU APPROVED EARLIER FOR CONSISTENCY) */
+        :root { --bg-dark: #050510; --neon-blue: #00f3ff; --neon-pink: #bc13fe; --neon-green: #0aff68; --glass-bg: rgba(15, 15, 30, 0.95); --card-shadow: 0 0 25px rgba(0, 243, 255, 0.15); --active-item: var(--neon-blue); --danger: #ff4757; --success: #0aff68; --font-display: 'Neuropol', 'Orbitron', monospace; --font-body: 'Rajdhani', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-body); }
+        body { display: flex; background-color: var(--bg-dark); background-image: linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)), url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg'); background-size: cover; background-position: center; min-height: 100vh; padding: 20px 10px; color: white; flex-direction: column; overflow-x: hidden; }
+        .symbol-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .symbol { position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace; opacity: 0.15; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue); animation: fall linear forwards; }
+        @keyframes fall { from { transform: translateY(-10vh); } to { transform: translateY(110vh); } }
+        .container { max-width: 1300px; width: 100%; margin: 0 auto; position: relative; z-index: 10; }
+        .header { color: var(--neon-pink); font-family: var(--font-display); font-size: 24px; margin-bottom: 25px; text-align: center; text-shadow: 0 0 10px var(--neon-pink); letter-spacing: 1px; }
+        .back-link { position: absolute; top: 5px; left: 5px; color: var(--neon-blue); text-decoration: none; font-size: 18px; transition: 0.3s; }
+        .table-container { background: var(--glass-bg); padding: 20px; border-radius: 15px; box-shadow: var(--card-shadow); border: 1px solid rgba(0, 243, 255, 0.3); overflow-x: auto; }
+        .section-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: var(--neon-green); border-left: 4px solid var(--neon-green); padding-left: 10px; font-family: var(--font-display); text-shadow: 0 0 3px var(--neon-green); }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; } 
+        th { background: rgba(0, 243, 255, 0.15); color: var(--neon-blue); text-align: left; padding: 15px; font-size: 13px; font-weight: 700; font-family: var(--font-display); letter-spacing: 0.5px; }
+        td { padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1); color: white; vertical-align: middle; font-size: 14px; }
+        .action-btn { padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; color: white; margin-right: 5px; transition: 0.2s; white-space: nowrap; font-family: 'Orbitron'; font-weight: bold; }
+        .btn-approve { background: rgba(10, 255, 104, 0.2); border: 1px solid var(--success); color: var(--success); } 
+        .btn-reject { background: rgba(255, 71, 87, 0.2); border: 1px solid var(--danger); color: var(--danger); } 
+        .btn-proof { background: rgba(188, 19, 254, 0.2); border: 1px solid var(--neon-pink); color: var(--neon-pink); } 
+        .badge-status { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-family: 'Orbitron'; letter-spacing: 1px; }
+        .badge-status-pending { background: rgba(255, 157, 0, 0.2); color: #ff9d00; border: 1px solid #ff9d00; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+        .modal-box { background: var(--glass-bg); width: 90%; max-width: 400px; border-radius: 15px; overflow: hidden; box-shadow: 0 0 30px rgba(0, 243, 255, 0.3); border: 1px solid var(--neon-blue); padding: 25px; text-align: center; animation: zoomIn 0.3s ease; }
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-icon { font-size: 40px; margin-bottom: 15px; text-shadow: 0 0 15px currentColor; }
+        .modal-title { font-size: 20px; font-family: 'Orbitron'; margin-bottom: 10px; color: white; }
+        .modal-desc { font-size: 14px; color: #ccc; margin-bottom: 25px; line-height: 1.5; }
+        .modal-btns { display: flex; gap: 10px; justify-content: center; }
+        .m-btn { padding: 10px 20px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; flex: 1; font-family: 'Orbitron'; transition: 0.3s; }
+        .m-btn-cancel { background: rgba(255,255,255,0.1); color: #ccc; border: 1px solid #555; }
+        .m-btn-confirm { background: var(--neon-blue); color: black; box-shadow: 0 0 15px var(--neon-blue); }
+        #proofImgDisplay { max-width: 100%; border-radius: 8px; border: 2px solid var(--neon-pink); margin-top: 10px; }
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { min-width: 280px; padding: 15px; border-radius: 10px; background: rgba(15, 15, 30, 0.95); color: white; font-family: 'Rajdhani', sans-serif; box-shadow: 0 5px 15px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 15px; border-left: 4px solid; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); animation: slideInToast 0.4s ease forwards; }
+        @keyframes slideInToast { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOutToast { to { opacity: 0; transform: translateX(20px); } }
+        .toast.success { border-left-color: var(--success); } .toast.success i { color: var(--success); }
+        .toast.error { border-left-color: var(--danger); } .toast.error i { color: var(--danger); }
+        .toast.info { border-left-color: var(--neon-blue); } .toast.info i { color: var(--neon-blue); }
+        .toast-content strong { display: block; font-family: 'Orbitron'; font-size: 13px; margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+    <div id="toast-container"></div>
+
+    <div class="container">
+        <a href="admin_home.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> </a>
+        <div class="header">DEPOSIT REQUESTS</div>
+
+        <div class="table-container">
+            <div class="section-title"><i class="fa-solid fa-money-check-dollar"></i> Pending Deposits</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User/ID</th>
+                        <th>Amount</th>
+                        <th>Plan & Method</th>
+                        <th>TxID / Proof</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="depositTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <div class="modal-icon" id="modalIcon"></div>
+            <div class="modal-title" id="modalTitle">Confirm Action</div>
+            <div class="modal-desc" id="modalDesc">Are you sure?</div>
+            <div class="modal-btns">
+                <button class="m-btn m-btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+                <button class="m-btn m-btn-confirm" id="modalConfirmBtn">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="proofModal">
+        <div class="modal-box" style="max-width: 500px;">
+            <div class="modal-title" style="color:var(--neon-pink);">Payment Proof</div>
+            <img id="proofImgDisplay" src="" alt="Proof">
+            <button class="m-btn m-btn-cancel" onclick="document.getElementById('proofModal').style.display='none'" style="margin-top:20px; width:100%;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ANIMATION ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        function createSymbol(isInitial=false) {
+            const span = document.createElement('span'); span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            span.style.left = Math.random() * 100 + 'vw';
+            span.style.animationDuration = (Math.random() * 10 + 5) + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            symbolContainer.appendChild(span);
+            setTimeout(() => { span.remove(); }, 10000);
+        }
+        setInterval(() => createSymbol(), 500);
+
+        (function() { if (!sessionStorage.getItem('isAdminLoggedIn')) window.location.href = 'admin_login.html'; })();
+
+        let ALL_USERS_DATA = JSON.parse(localStorage.getItem('users') || '[]');
+        
+        function showToast(title, message, type='success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div'); toast.className = `toast ${type}`;
+            const icon = type==='success'?'fa-circle-check':(type==='error'?'fa-circle-xmark':'fa-circle-info');
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><div class="toast-content"><strong>${title}</strong><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.animation='fadeOutToast 0.5s forwards'; setTimeout(()=>toast.remove(),500); }, 3000);
+        }
+
+        function getUserDetailsByUID(uid) { return ALL_USERS_DATA.find(u => u.uid === uid); }
+
+        function loadDeposits() {
+            const requests = JSON.parse(localStorage.getItem('depositRequests') || '[]');
+            const tbody = document.getElementById('depositTableBody');
+            let html = '';
+            
+            requests.forEach((req, index) => {
+                if(req.status !== 'Pending') return;
+                const user = getUserDetailsByUID(req.uid) || { fullName: 'Unknown', email: 'N/A' };
+                html += `
+                    <tr>
+                        <td><strong style="color:var(--neon-blue);">${user.fullName}</strong><br><small style="color:#aaa;">ID: ${req.uid}</small></td>
+                        <td style="color:var(--success); font-weight:bold;">$${parseFloat(req.amount).toFixed(2)}</td>
+                        <td><strong>${req.plan}</strong><br><span style="color:#aaa; font-size:11px;">${req.method}</span></td>
+                        <td><small style="font-family:monospace; color:#ccc;">${req.txID}</small><br>${req.proof ? `<button class="action-btn btn-proof" onclick="viewProof(${index})"><i class="fa-solid fa-image"></i> View</button>` : ''}</td>
+                        <td><span class="badge-status badge-status-pending">${req.status}</span></td>
+                        <td><button class="action-btn btn-approve" onclick="confirmAction(${index}, 'Approve')"><i class="fa-solid fa-check"></i></button><button class="action-btn btn-reject" onclick="confirmAction(${index}, 'Reject')"><i class="fa-solid fa-xmark"></i></button></td>
+                    </tr>`;
+            });
+            tbody.innerHTML = html || `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--neon-blue);">No pending deposits.</td></tr>`;
+        }
+
+        let pendingActionIndex = null;
+        let pendingActionType = null;
+
+        function confirmAction(index, type) {
+            pendingActionIndex = index;
+            pendingActionType = type;
+            const requests = JSON.parse(localStorage.getItem('depositRequests') || '[]');
+            const req = requests[index];
+            const modal = document.getElementById('confirmModal');
+            const btn = document.getElementById('modalConfirmBtn');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const desc = document.getElementById('modalDesc');
+
+            if (type === 'Approve') {
+                modal.style.borderColor = 'var(--success)';
+                btn.style.backgroundColor = 'var(--success)';
+                icon.innerHTML = '<i class="fa-solid fa-circle-check" style="color:var(--success);"></i>';
+                title.innerText = 'Approve Deposit?';
+                desc.innerHTML = `Confirm adding <b>$${parseFloat(req.amount).toFixed(2)}</b> to <b>${req.user}</b>'s balance?`;
+            } else {
+                modal.style.borderColor = 'var(--danger)';
+                btn.style.backgroundColor = 'var(--danger)';
+                icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i>';
+                title.innerText = 'Reject Deposit?';
+                desc.innerHTML = `Are you sure you want to <b>REJECT</b> this request? This cannot be undone.`;
+            }
+            modal.style.display = 'flex';
+            btn.onclick = processAction;
+        }
+
+        function closeConfirmModal() { document.getElementById('confirmModal').style.display = 'none'; }
+
+        // --- CORE LOGIC: APPROVE + UPGRADE + UNFREEZE REFERRER ---
+        function processAction() {
+            let requests = JSON.parse(localStorage.getItem('depositRequests') || '[]');
+            const req = requests[pendingActionIndex];
+            const amount = parseFloat(req.amount);
+            
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            const uIdx = users.findIndex(u => u.uid === req.uid);
+
+            if (pendingActionType === 'Approve') {
+                req.status = 'Approved';
+                
+                if (uIdx !== -1) {
+                    // 1. ADD BALANCE
+                    users[uIdx].balance = (parseFloat(users[uIdx].balance || 0) + amount).toFixed(2);
+                    users[uIdx].teamRecharge = (parseFloat(users[uIdx].teamRecharge || 0) + amount).toFixed(2);
+                    
+                    // 2. VIP UPGRADE LOGIC
+                    let cv = users[uIdx].vipLevel || 'Level 0';
+                    let nv = cv;
+                    if(amount>=50 && cv!=='VIP 4') nv='VIP 4';
+                    else if(amount>=25 && cv!=='VIP 3') nv='VIP 3';
+                    else if(amount>=10 && cv!=='VIP 2') nv='VIP 2';
+                    else if(amount>=5 && cv==='Level 0') nv='VIP 1';
+                    
+                    // If VIP Level Changed -> Check Referrer for Unfreeze
+                    if(nv !== cv) {
+                        users[uIdx].vipLevel = nv;
+                        
+                        // --- REFERRER UNFREEZE LOGIC START ---
+                        const referrerUid = users[uIdx].referrerUid;
+                        if (referrerUid) {
+                            const refIndex = users.findIndex(u => u.uid === referrerUid);
+                            if (refIndex !== -1) {
+                                const referrer = users[refIndex];
+                                
+                                if (referrer.withdrawFrozen === true) {
+                                    // Count VIPs in Referrer's Team (including the newly upgraded user)
+                                    const vipCount = users.filter(u => u.referrerUid === referrerUid && u.vipLevel !== 'Level 0' && u.vipLevel !== undefined).length;
+                                    
+                                    const baseline = referrer.freezeBaseline || 0;
+                                    const required = baseline + 2;
+
+                                    if (vipCount >= required) {
+                                        users[refIndex].withdrawFrozen = false;
+                                        delete users[refIndex].freezeBaseline;
+                                        console.log("Referrer Auto-Unfrozen due to Downline Upgrade!");
+                                    }
+                                }
+                            }
+                        }
+                        // --- REFERRER UNFREEZE LOGIC END ---
+                    }
+                    
+                    localStorage.setItem('users', JSON.stringify(users));
+                    ALL_USERS_DATA = users;
+                }
+                showToast('Success', 'Deposit Approved & Balance Added!');
+            } else {
+                req.status = 'Rejected';
+                showToast('Rejected', 'Deposit Request Rejected.', 'error');
+            }
+
+            localStorage.setItem('depositRequests', JSON.stringify(requests));
+            closeConfirmModal();
+            loadDeposits();
+        }
+
+        function viewProof(index) {
+            const requests = JSON.parse(localStorage.getItem('depositRequests') || '[]');
+            const img = document.getElementById('proofImgDisplay');
+            const proof = requests[index]?.proof;
+            if (proof && proof.startsWith('data:image')) {
+                img.src = proof;
+                document.getElementById('proofModal').style.display = 'flex';
+            } else {
+                showToast('No Proof', 'No valid image attached.', 'info');
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() { loadDeposits(); });
+        
+    </script>
+</body>
+</html>

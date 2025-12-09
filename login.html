@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BNB EXTRA - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px; overflow-x: hidden;
+            color: white;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.3; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        .container {
+            background: rgba(15, 15, 30, 0.8); backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px; border-radius: 25px;
+            box-shadow: 0 0 40px rgba(0, 243, 255, 0.2); 
+            border: 1px solid var(--neon-blue);
+            width: 100%; max-width: 400px; text-align: center;
+            position: relative; z-index: 10;
+        }
+
+        /* --- LOGO --- */
+        .logo { 
+            width: 110px; height: auto; display: block; margin: 0 auto 15px; 
+            filter: drop-shadow(0 0 10px rgba(0, 243, 255, 0.6));
+        }
+        
+        .header { margin-bottom: 30px; }
+        h1 { 
+            color: var(--neon-blue); font-family: 'Orbitron';
+            font-size: 28px; margin-bottom: 5px; font-weight: 800;
+            text-shadow: 0 0 15px var(--neon-blue); letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .subtitle { color: #aaa; font-size: 14px; letter-spacing: 0.5px; }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        label { 
+            display: block; margin-bottom: 8px; color: var(--neon-green); 
+            font-size: 13px; font-weight: 600; padding-left: 5px; 
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+
+        /* Input with Icon Wrapper */
+        .input-wrapper { position: relative; }
+        
+        .input-wrapper i {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            color: var(--neon-blue); font-size: 18px; transition: 0.3s;
+            z-index: 2; 
+        }
+        
+        /* Toggle Password Icon Position */
+        .toggle-pass-icon {
+            left: auto !important; right: 15px; cursor: pointer;
+            color: var(--neon-blue) !important; font-size: 16px !important; z-index: 3;
+        }
+
+        input {
+            width: 100%; padding: 14px 14px 14px 45px; 
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 12px; font-size: 15px; 
+            background: rgba(0, 0, 0, 0.4);
+            color: white; transition: all 0.3s ease;
+            font-family: 'Rajdhani'; font-weight: bold;
+        }
+        input::placeholder { color: rgba(255, 255, 255, 0.3); } 
+        
+        input:focus { 
+            outline: none; border-color: var(--neon-pink);
+            background: rgba(0, 0, 0, 0.6); 
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.3);
+        }
+        input:focus + i { color: var(--neon-pink); } 
+
+        /* Login Button */
+        .signin-btn {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink));
+            color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-top: 25px; transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.4);
+            text-transform: uppercase; letter-spacing: 1px;
+            font-family: 'Orbitron';
+        }
+        .signin-btn:disabled { 
+            background: #333; color: #666; cursor: not-allowed; box-shadow: none; transform: none;
+        }
+        .signin-btn:hover:not(:disabled) {
+            transform: translateY(-2px); box-shadow: 0 0 30px rgba(0, 243, 255, 0.6);
+        }
+
+        .bottom-links {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 25px; font-size: 13px;
+        }
+        .bottom-links a { color: var(--neon-blue); text-decoration: none; transition: 0.3s; font-weight: 600; }
+        .bottom-links a:hover { color: var(--neon-pink); text-decoration: underline; text-shadow: 0 0 10px var(--neon-pink); }
+        .signup-text { color: rgba(255,255,255,0.7); }
+
+        .error-message { 
+            background: rgba(220, 53, 69, 0.1); border: 1px solid #dc3545;
+            color: #ffcccc; font-size: 13px; padding: 10px; border-radius: 8px;
+            margin-top: 15px; display: none; text-align: center;
+            text-shadow: 0 0 5px #dc3545;
+        }
+
+        .terms-checkbox { 
+            margin-top: 15px; display: flex; align-items: center; gap: 10px; color: #ddd; font-size: 13px; 
+        }
+        .terms-checkbox input { 
+            width: 16px; height: 16px; margin: 0; accent-color: var(--neon-green); cursor: pointer; 
+        }
+        .terms-checkbox a { color: var(--neon-green); text-decoration: none; font-weight: bold; text-shadow: 0 0 5px var(--neon-green); }
+
+        /* --- SUCCESS POPUP --- */
+        .celebration-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 9999;
+            align-items: center; justify-content: center; backdrop-filter: blur(8px);
+        }
+        #confettiCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+        .success-card {
+            background: #111; padding: 40px; border-radius: 25px;
+            text-align: center; width: 90%; max-width: 380px;
+            box-shadow: 0 0 60px rgba(0, 243, 255, 0.4);
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            position: relative; z-index: 10000; border: 1px solid var(--neon-blue);
+            color: white;
+        }
+        @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+
+        .success-icon-circle {
+            width: 80px; height: 80px; background: linear-gradient(135deg, var(--neon-green), #009933);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px auto; box-shadow: 0 0 20px rgba(10, 255, 104, 0.6);
+        }
+        .success-icon-circle i { font-size: 40px; color: white; }
+
+        .user-name-style {
+            display: block; font-size: 24px; font-weight: 900; margin: 15px 0;
+            text-transform: uppercase; font-family: 'Orbitron';
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <div class="container">
+        <div class="header">
+            <img src="https://i.ibb.co/zVHjbh3z/Picsart-25-12-08-16-11-02-646.png" alt="Logo" class="logo">
+            <h1>Welcome Back</h1>
+            <div class="subtitle">Login to continue your journey</div>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="email" placeholder="Email address" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                    <i class="fa-solid fa-eye-slash toggle-pass-icon" id="togglePass" onclick="togglePassword()"></i>
+                </div>
+            </div>
+
+            <div class="terms-checkbox">
+                <input type="checkbox" id="termsCheckbox">
+                <label for="termsCheckbox">I agree to <a href="terms.html">Terms & Conditions</a></label>
+            </div>
+
+            <div class="error-message" id="errorMsg">Please fill in all fields!</div>
+            <div class="error-message" id="invalidCredentialsMsg">Invalid email or password!</div>
+            <div class="error-message" id="noUserMsg">No account found. <a href="signup.html" style="color:var(--neon-pink);text-decoration:underline">Sign Up</a></div>
+
+            <button type="submit" class="signin-btn" id="loginButton" disabled>Sign In</button>
+        </form>
+
+        <div class="bottom-links">
+            <div class="signup-text">New here? <a href="signup.html">Create Account</a></div>
+            <a href="forgot-password.html">Forgot Password?</a>
+        </div>
+    </div>
+
+    <div class="celebration-overlay" id="celebrationOverlay">
+        <canvas id="confettiCanvas"></canvas>
+        <div class="success-card">
+            <div class="success-icon-circle"><i class="fa-solid fa-check"></i></div>
+            <div style="color:#ddd; font-size:18px;">Login Successful! Welcome</div>
+            <span class="user-name-style" id="popupUserName">USER</span>
+            <p style="color:#aaa; font-size:14px;">We wish you great success!</p>
+            <div style="font-size:12px; color:var(--neon-blue); margin-top:15px;"><i class="fa-solid fa-spinner fa-spin"></i> Redirecting...</div>
+        </div>
+    </div>
+
+    <script>
+        // --- MATRIX SYMBOL ANIMATION (INSTANT START) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        const symbolCount = 35; 
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            symbolContainer.appendChild(span);
+
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+        
+        const loginForm = document.getElementById('loginForm');
+        const errorMsg = document.getElementById('errorMsg');
+        const invalidCredentialsMsg = document.getElementById('invalidCredentialsMsg');
+        const noUserMsg = document.getElementById('noUserMsg');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const termsCheckbox = document.getElementById('termsCheckbox');
+        const loginButton = document.getElementById('loginButton');
+        const celebrationOverlay = document.getElementById('celebrationOverlay');
+        const popupUserName = document.getElementById('popupUserName');
+        const togglePassBtn = document.getElementById('togglePass');
+
+
+        // --- FUNCTION 1: TOGGLE PASSWORD VISIBILITY ---
+        function togglePassword() {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            togglePassBtn.classList.toggle('fa-eye');
+            togglePassBtn.classList.toggle('fa-eye-slash');
+        }
+
+        // --- FUNCTION 2: AUTO-LOAD LAST USED EMAIL ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const lastEmail = localStorage.getItem('lastLoggedInEmail');
+            if (lastEmail) {
+                emailInput.value = lastEmail;
+            }
+        });
+
+
+        termsCheckbox.addEventListener('change', () => {
+            loginButton.disabled = !termsCheckbox.checked;
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = emailInput.value;
+            const password = passwordInput.value;
+
+            // Reset Errors
+            errorMsg.style.display = 'none';
+            invalidCredentialsMsg.style.display = 'none';
+            noUserMsg.style.display = 'none';
+            emailInput.style.borderColor = 'rgba(0, 243, 255, 0.3)';
+            passwordInput.style.borderColor = 'rgba(0, 243, 255, 0.3)';
+
+
+            if (email === '' || password === '') {
+                errorMsg.style.display = 'block'; return;
+            }
+
+            // --- MULTI-USER LOGIN LOGIC ---
+            const userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const singleUserJSON = localStorage.getItem('registeredUser'); 
+
+            // 1. Array Check & Migration
+            let usersToSearch = userArray;
+
+            if (userArray.length === 0 && singleUserJSON) {
+                try {
+                    usersToSearch = [JSON.parse(singleUserJSON)];
+                } catch (e) { /* Ignore error */ }
+            }
+
+
+            // 2. Iterate and Validate
+            const matchedUser = usersToSearch.find(u => u.email === email && u.password === password);
+
+            if (matchedUser) {
+                
+                // --- SUCCESS ACTIONS ---
+                sessionStorage.setItem('registeredUser', JSON.stringify(matchedUser)); 
+                localStorage.setItem('lastLoggedInEmail', email);
+
+                popupUserName.textContent = matchedUser.fullName;
+                celebrationOverlay.style.display = 'flex';
+                startCelebration();
+                
+                setTimeout(() => { window.location.href = 'home.html'; }, 1200);
+            } else {
+                invalidCredentialsMsg.style.display = 'block';
+                emailInput.style.borderColor = '#ff6b6b';
+                passwordInput.style.borderColor = '#ff6b6b';
+            }
+        });
+
+        [emailInput, passwordInput].forEach(input => {
+            input.addEventListener('input', () => {
+                errorMsg.style.display = 'none';
+                invalidCredentialsMsg.style.display = 'none';
+                noUserMsg.style.display = 'none';
+                input.style.borderColor = 'rgba(0, 243, 255, 0.3)';
+            });
+        });
+
+        function startCelebration() {
+            const canvas = document.getElementById("confettiCanvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const symbols = ['$', '€', '¥', '%', '£'];
+            const particles = [];
+
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    speed: Math.random() * 3 + 2,
+                    text: symbols[Math.floor(Math.random() * symbols.length)],
+                    size: Math.random() * 30 + 20,
+                    rotation: Math.random() * 360
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    ctx.font = `${p.size}px Arial`;
+                    ctx.fillStyle = '#0aff68';
+                    ctx.fillText(p.text, p.x, p.y);
+                    p.y += p.speed;
+                    if (p.y > canvas.height) { p.y = -50; p.x = Math.random() * canvas.width; }
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Command Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(10, 10, 25, 0.7); /* Darker Glass for better visibility */
+            --card-border: 1px solid rgba(0, 243, 255, 0.3);
+            --danger: #ff4757;
+            --success: #0aff68;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.85), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+            min-height: 100vh; padding-bottom: 80px; /* Space for footer */
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-green); font-family: 'Orbitron', monospace;
+            opacity: 0.15; font-size: 14px; text-shadow: 0 0 5px var(--neon-green);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+        
+        /* --- HEADER --- */
+        .header {
+            background: rgba(5, 5, 16, 0.9);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+            position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .header h1 {
+            color: white;
+            font-family: 'Orbitron';
+            font-size: 22px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin: 0;
+        }
+        .header span { color: var(--neon-pink); }
+
+        /* --- CONTAINER --- */
+        .container {
+            padding: 25px 15px;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative; z-index: 10;
+        }
+
+        /* --- STATS GRID --- */
+        .section-label {
+            color: var(--neon-blue); font-family: 'Orbitron'; font-size: 14px;
+            margin-bottom: 15px; border-left: 3px solid var(--neon-blue); padding-left: 10px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            transition: 0.3s;
+            position: relative; overflow: hidden;
+        }
+        .stat-card:hover { transform: translateY(-3px); border-color: var(--neon-blue); }
+        
+        /* Specific Glow Colors for Stats */
+        .stat-card.users { border-bottom: 3px solid var(--neon-blue); }
+        .stat-card.deposit { border-bottom: 3px solid var(--success); }
+        .stat-card.withdraw { border-bottom: 3px solid var(--danger); }
+        .stat-card.profit { border-bottom: 3px solid var(--neon-pink); }
+
+        .stat-card h3 {
+            font-size: 11px; color: #aaa; margin-bottom: 5px;
+            text-transform: uppercase; letter-spacing: 1px; font-weight: 600;
+        }
+        .stat-card p {
+            font-size: 22px; font-weight: 700; color: white;
+            font-family: 'Orbitron'; margin: 0;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        /* --- BUTTON GRID --- */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .action-btn {
+            background: rgba(15, 20, 35, 0.8);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-decoration: none; color: white;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .action-btn i {
+            font-size: 28px; margin-bottom: 10px;
+            background: -webkit-linear-gradient(45deg, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 5px rgba(0, 243, 255, 0.5));
+        }
+        .action-btn span {
+            font-family: 'Rajdhani'; font-weight: 700; font-size: 14px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        
+        .action-btn:hover {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* --- FIXED FOOTER NAV --- */
+        .footer-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: rgba(5, 5, 16, 0.95);
+            border-top: 1px solid var(--neon-blue);
+            box-shadow: 0 -5px 20px rgba(0, 243, 255, 0.2);
+            display: grid; grid-template-columns: repeat(6, 1fr);
+            z-index: 200; backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            padding: 10px 0; text-decoration: none;
+            color: #666; font-size: 9px; transition: 0.3s;
+            font-family: 'Orbitron'; letter-spacing: 0.5px;
+        }
+        .nav-item i { font-size: 18px; margin-bottom: 4px; color: #555; transition: 0.3s; }
+        
+        .nav-item:hover i, .nav-item.active i { color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue); }
+        .nav-item:hover, .nav-item.active { color: white; }
+
+        /* Mobile Responsive Tweaks */
+        @media (min-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+            .button-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <div class="header">
+        <h1>ADMIN <span>DASHBOARD</span></h1>
+    </div>
+
+    <div class="container">
+        
+        <div class="section-label">System Overview</div>
+        <div class="stats-grid">
+            <div class="stat-card users">
+                <h3>Total Users</h3>
+                <p id="totalUsers">0</p>
+            </div>
+            <div class="stat-card deposit">
+                <h3>Total Deposit</h3>
+                <p id="totalDeposit" style="color:var(--success);">$0.00</p>
+            </div>
+            <div class="stat-card withdraw">
+                <h3>Total Withdraw</h3>
+                <p id="totalWithdraw" style="color:var(--danger);">$0.00</p>
+            </div>
+            <div class="stat-card profit">
+                <h3>Total Profit</h3>
+                <p id="totalProfit" style="color:var(--neon-blue);">$0.00</p>
+            </div>
+        </div>
+
+        <div class="section-label">Management Console</div>
+        <div class="button-grid">
+            <a href="user_manage.html" class="action-btn">
+                <i class="fa-solid fa-users-gear"></i>
+                <span>User Manager</span>
+            </a>
+            <a href="deposit_req.html" class="action-btn">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Deposit Req.</span>
+            </a>
+            <a href="withdraw_req.html" class="action-btn">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+                <span>Withdraw Req.</span>
+            </a>
+            <a href="withdraw_log.html" class="action-btn">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <span>Finance Logs</span>
+            </a>
+            <a href="team_details.html" class="action-btn">
+                <i class="fa-solid fa-network-wired"></i>
+                <span>Team Details</span>
+            </a>
+            <a href="admin_settings.html" class="action-btn">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Admin Security</span>
+            </a>
+        </div>
+
+    </div>
+
+    <div class="footer-nav">
+        <a href="user_manage.html" class="nav-item"><i class="fa-solid fa-users"></i>Users</a>
+        <a href="deposit_req.html" class="nav-item"><i class="fa-solid fa-download"></i>Dep.</a>
+        <a href="withdraw_req.html" class="nav-item"><i class="fa-solid fa-upload"></i>Wdr.</a>
+        <a href="withdraw_log.html" class="nav-item"><i class="fa-solid fa-list"></i>Logs</a>
+        <a href="team_details.html" class="nav-item"><i class="fa-solid fa-users-rays"></i>Team</a>
+        <a href="admin_settings.html" class="nav-item"><i class="fa-solid fa-gear"></i>Set</a>
+    </div>
+
+    <script>
+        // --- AUTH CHECK ---
+        if (!sessionStorage.getItem('isAdminLoggedIn')) { 
+            window.location.href = 'admin_login.html'; 
+        }
+
+        // --- MATRIX ANIMATION LOGIC ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolCount = 30; 
+        
+        function createSymbol(isInitial = false) {
+            const container = document.getElementById('symbolContainer');
+            if (!container) return; 
+
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            container.appendChild(span);
+            setTimeout(() => { span.remove(); }, duration * 1000);
+        }
+
+        // --- STATS CALCULATION ---
+        function calculateStats() {
+            let ALL_USERS_DATA = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            let totalUsers = ALL_USERS_DATA.length;
+            let totalBalance = 0;
+            let totalProfit = 0;
+            let totalDeposit = 0;
+            let totalWithdraw = 0; 
+
+            ALL_USERS_DATA.forEach(user => {
+                // Parse Float to ensure we are doing math, not string concatenation
+                totalBalance += parseFloat(user.balance || 0);
+                totalProfit += parseFloat(user.profit || 0);
+                totalDeposit += parseFloat(user.teamRecharge || 0); 
+                totalWithdraw += parseFloat(user.teamWithdraw || 0); 
+            });
+
+            // Update DOM with localized string or fixed decimal
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('totalDeposit').textContent = "$" + totalDeposit.toFixed(2);
+            document.getElementById('totalWithdraw').textContent = "$" + totalWithdraw.toFixed(2);
+            document.getElementById('totalProfit').textContent = "$" + totalProfit.toFixed(2);
+        }
+
+        // --- EXECUTION ---
+        document.addEventListener("DOMContentLoaded", function() {
+            // Start Animation
+            const container = document.getElementById('symbolContainer');
+            if (container) {
+                 for(let i=0; i<symbolCount; i++) createSymbol(true); 
+                 setInterval(() => { createSymbol(false); }, 700); 
+            }
+            
+            // Load Data
+            calculateStats();
+        });
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Team - BNB EXTRA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            padding-bottom: 90px;
+            color: white;
+            position: relative; overflow-x: hidden;
+        }
+        
+        /* Security CSS */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in; }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; 
+            color: var(--neon-green); 
+            font-family: 'Orbitron', monospace;
+            opacity: 0.3; 
+            font-size: 14px;
+            text-shadow: 0 0 5px var(--neon-green);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        .back-btn { 
+            position: absolute; top: 20px; left: 20px; color: var(--neon-blue); 
+            font-size: 24px; text-decoration: none; z-index: 10; 
+            filter: drop-shadow(0 0 5px var(--neon-blue)); 
+        }
+
+        .container {
+            width: 90%; max-width: 420px;
+            background: rgba(15, 15, 30, 0.8); backdrop-filter: blur(15px);
+            border-radius: 20px; padding: 25px; margin-top: 60px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            text-align: center; z-index: 5;
+        }
+
+        .header h1 { 
+            font-size: 28px; font-weight: 800; text-shadow: 0 0 10px var(--neon-blue); 
+            margin-bottom: 25px; color: white; font-family: 'Orbitron'; letter-spacing: 2px;
+        }
+
+        /* Invite Box */
+        .invite-box { 
+            background: rgba(255, 255, 255, 0.05); padding: 25px; border-radius: 20px; 
+            margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1); 
+        }
+        .invite-label { font-size: 14px; color: #aaa; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .invite-code { 
+            font-size: 34px; font-weight: 800; color: var(--neon-blue); 
+            letter-spacing: 3px; text-shadow: 0 0 15px var(--neon-blue); font-family: 'Orbitron';
+        }
+
+        .link-container { 
+            display: flex; gap: 10px; background: rgba(0, 0, 0, 0.3); padding: 5px; 
+            border-radius: 50px; margin-top: 15px; border: 1px solid var(--neon-blue); 
+        }
+        .link-input { 
+            flex: 1; border: none; padding: 10px 15px; border-radius: 50px; outline: none; 
+            color: white; font-size: 13px; background: transparent; 
+        }
+        .copy-btn { 
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink)); color: white; 
+            border: none; padding: 10px 20px; border-radius: 50px; font-weight: bold; 
+            cursor: pointer; transition: 0.3s; font-family: 'Orbitron';
+        }
+        .copy-btn:active { transform: scale(0.95); }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 0 auto 30px auto; }
+        .stat-box { 
+            background: rgba(255, 255, 255, 0.05); padding: 15px 5px; border-radius: 15px; 
+            text-align: center; border: 1px solid rgba(255,255,255,0.1); 
+            transition: transform 0.3s; position: relative; overflow: hidden; 
+        }
+        .stat-box:hover { transform: translateY(-3px); border-color: var(--neon-pink); box-shadow: 0 0 10px rgba(188, 19, 254, 0.3); }
+        .stat-title { font-size: 10px; color: #ccc; margin-bottom: 5px; text-transform: uppercase; }
+        .stat-value { font-size: 14px; font-weight: 800; color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); font-family: 'Orbitron'; }
+
+        /* --- CLICKABLE COMMISSION BOX STYLES --- */
+        .stat-box.clickable {
+            cursor: pointer;
+            border: 1px solid var(--neon-blue);
+            background: rgba(0, 243, 255, 0.05);
+            animation: pulseBorder 2s infinite;
+        }
+        @keyframes pulseBorder {
+            0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.4); }
+            70% { box-shadow: 0 0 0 5px rgba(0, 243, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0); }
+        }
+        .transfer-hint { font-size: 8px; color: var(--neon-blue); margin-top: 2px; font-weight: bold; text-transform: uppercase; }
+
+
+        /* Downline List */
+        .downline-section h2 { 
+            font-size: 20px; color: var(--neon-pink); margin-top: 20px; margin-bottom: 15px; 
+            text-align: left; font-family: 'Orbitron'; text-shadow: 0 0 5px var(--neon-pink);
+        }
+        .downline-item { 
+            background: rgba(20, 20, 30, 0.8); padding: 12px 15px; border-radius: 10px; 
+            margin-bottom: 8px; display: grid; grid-template-columns: 1fr 1fr; 
+            grid-template-rows: auto auto; gap: 5px 10px; text-align: left; font-size: 14px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .downline-item span.email { font-weight: 500; grid-column: 1 / 2; color: white; }
+        .downline-item span.uid { color: var(--neon-blue); font-weight: bold; grid-column: 2 / 3; text-align: right; }
+        .downline-item span.vip-level { font-size: 12px; color: var(--neon-pink); grid-column: 1 / 2; }
+        .downline-item span.deposit { font-size: 12px; color: var(--neon-green); font-weight: bold; grid-column: 2 / 3; text-align: right; }
+        .downline-item.empty { text-align: center; display: flex; justify-content: center; color: #aaa; font-style: italic; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(5, 5, 16, 0.95); backdrop-filter: blur(10px);
+            display: flex; justify-content: space-around; padding: 15px;
+            box-shadow: 0 -5px 20px rgba(0, 243, 255, 0.1); 
+            border-top: 1px solid rgba(0, 243, 255, 0.2); border-radius: 20px 20px 0 0;
+            z-index: 999;
+        }
+        .nav-item {
+            color: #666; text-decoration: none; display: flex; flex-direction: column;
+            align-items: center; gap: 4px; font-size: 12px; transition: 0.3s;
+        }
+        .nav-item i { font-size: 20px; margin-bottom: 2px; }
+        .nav-item.active { color: var(--neon-blue); font-weight: bold; text-shadow: 0 0 10px var(--neon-blue); }
+        .nav-item.active i { transform: translateY(-3px); }
+
+        /* --- TOAST NOTIFICATIONS --- */
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 5000; display: flex; flex-direction: column; gap: 10px; }
+        .toast-box { background: #fff; padding: 15px 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); border-left: 5px solid #2ecc71; color: #333; font-weight: 600; min-width: 250px; animation: slideInRight 0.3s forwards, slideOutRight 0.3s 2.5s forwards; transform: translateX(100%); display: flex; align-items: center; }
+        .toast-box.error { border-left-color: #e74c3c; }
+        .toast-box i { margin-right: 8px; }
+        @keyframes slideInRight { to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOutRight { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(100%); } }
+
+        /* --- NEW MODALS STYLES (NEON) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(5px);
+            z-index: 2000; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.show { opacity: 1; }
+        
+        .modal-card {
+            background: #111; width: 85%; max-width: 320px;
+            padding: 25px; border-radius: 20px; text-align: center;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+            border: 1px solid var(--neon-blue);
+            transform: scale(0.8); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-overlay.show .modal-card { transform: scale(1); }
+
+        .modal-icon { font-size: 50px; margin-bottom: 15px; }
+        .icon-alert { color: #ff4757; animation: shake 0.5s; text-shadow: 0 0 10px #ff4757; }
+        .icon-lock { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); }
+        
+        .modal-title { font-size: 20px; font-weight: 800; color: white; margin-bottom: 10px; font-family: 'Orbitron'; }
+        .modal-desc { font-size: 13px; color: #aaa; margin-bottom: 20px; line-height: 1.5; }
+        
+        .modal-input {
+            width: 100%; padding: 12px; border: 1px solid var(--neon-blue);
+            border-radius: 10px; font-size: 16px; margin-bottom: 15px;
+            outline: none; text-align: center; transition: 0.3s;
+            background: rgba(0,0,0,0.5); color: white;
+        }
+        .modal-input:focus { border-color: var(--neon-pink); box-shadow: 0 0 10px var(--neon-pink); }
+
+        .modal-btn-group { display: flex; gap: 10px; }
+        .modal-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 14px; font-family: 'Orbitron'; }
+        .btn-cancel { background: #333; color: #ccc; }
+        .btn-confirm { background: var(--neon-blue); color: black; box-shadow: 0 0 10px var(--neon-blue); }
+        .btn-ok { background: #ff4757; color: white; width: 100%; box-shadow: 0 0 10px #ff4757; }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    </style>
+</head>
+<body>
+    <div id="toast-container"></div>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <script>
+        (function() {
+            const userData = sessionStorage.getItem('registeredUser');
+            if (!userData || userData === 'null' || userData === '{}') {
+                document.body.style.visibility = 'hidden'; 
+                window.location.href = 'login.html';
+                return;
+            }
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        })();
+    </script>
+
+    <a href="home.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+
+    <div class="container">
+        <div class="header">
+            <h1>My Team</h1>
+        </div>
+
+        <div class="invite-box">
+            <div class="invite-label">My Invitation Code</div>
+            <div class="invite-code" id="displayCode">------</div>
+            
+            <div class="link-container">
+                <input type="text" class="link-input" id="refLink" value="Loading..." readonly>
+                <button class="copy-btn" onclick="copyLink()">Copy</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-title">Team Size</div>
+                <div class="stat-value" id="teamSizeValue">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">Team Recharge</div> 
+                <div class="stat-value" id="teamRechargeValue">$0.00</div>
+            </div>
+            <div class="stat-box clickable" onclick="initiateTransfer()">
+                <div class="stat-title"> Commission <i class="fa-solid fa-arrow-right-arrow-left" style="font-size:8px;"></i></div>
+                <div class="stat-value" id="earnedCommissionValue">$0.00</div>
+                <div class="transfer-hint">Click to Transfer</div>
+            </div>
+        </div>
+
+        <div class="downline-section">
+            <h2>Referral List</h2>
+            <div id="downlineList">
+                <div class="downline-item empty">Loading team data...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="alertModal">
+        <div class="modal-card">
+            <div class="modal-icon icon-alert"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="modal-title">Low Balance</div>
+            <div class="modal-desc">Minimum transfer amount is <b>$10.00</b>. <br>Please earn more commission to withdraw.</div>
+            <button class="modal-btn btn-ok" onclick="closeModal('alertModal')">Understood</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="transferModal">
+        <div class="modal-card">
+            <div class="modal-icon icon-lock"><i class="fa-solid fa-wallet"></i></div>
+            <div class="modal-title">Transfer Funds</div>
+            <div class="modal-desc">
+                Transfer <b><span id="transferAmountDisplay">$0.00</span></b> to your main profit balance?
+                <br>Enter password to confirm:
+            </div>
+            <input type="password" id="transferPass" class="modal-input" placeholder="Enter Login Password">
+            <div class="modal-btn-group">
+                <button class="modal-btn btn-cancel" onclick="closeModal('transferModal')">Cancel</button>
+                <button class="modal-btn btn-confirm" onclick="confirmTransfer()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="home.html" class="nav-item"><i class="fa-solid fa-house"></i> <span>Home</span></a>
+        <a href="tasks.html" class="nav-item"><i class="fa-solid fa-list-check"></i> <span>Tasks</span></a>
+        <a href="team.html" class="nav-item active"><i class="fa-solid fa-users"></i> <span>Team</span></a>
+        <a href="plans.html" class="nav-item"><i class="fa-solid fa-gem"></i> <span>Plans</span></a>
+        <a href="me.html" class="nav-item"><i class="fa-solid fa-user"></i> <span>Me</span></a>
+    </nav>
+
+    <script>
+        let calculatedCommission = 0; // Stores actual earned commission from team logic
+        let alreadyClaimed = 0;       // Stores what user has already moved to wallet
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast-box ${type === 'error' ? 'error' : ''}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-circle-xmark';
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 2800); 
+        }
+
+        // --- MODAL FUNCTIONS ---
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.style.display = 'flex';
+            setTimeout(() => el.classList.add('show'), 10);
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('show');
+            setTimeout(() => el.style.display = 'none', 300);
+            if(id === 'transferModal') document.getElementById('transferPass').value = '';
+        }
+
+        // --- TRANSFER LOGIC START ---
+        function initiateTransfer() {
+            // Calculate AVAILABLE amount (Total Earned - Already Claimed)
+            const availableAmount = Math.max(0, calculatedCommission - alreadyClaimed);
+
+            if (availableAmount < 10) {
+                openModal('alertModal');
+            } else {
+                document.getElementById('transferAmountDisplay').textContent = '$' + availableAmount.toFixed(2);
+                openModal('transferModal');
+            }
+        }
+
+        function confirmTransfer() {
+            const passInput = document.getElementById('transferPass').value;
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser'));
+            
+            if (!passInput) {
+                showToast('Please enter your password', 'error');
+                return;
+            }
+
+            // Verify Password
+            if (passInput !== sessionData.password) {
+                showToast('Incorrect Password!', 'error');
+                return;
+            }
+
+            // Perform Transfer
+            const availableAmount = Math.max(0, calculatedCommission - alreadyClaimed);
+            
+            // 1. Get User Data from LocalStorage
+            let userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = userArray.findIndex(u => u.email === sessionData.email);
+
+            if (userIndex !== -1) {
+                let userObj = userArray[userIndex];
+
+                // 2. Update Main Profit
+                let currentProfit = parseFloat(userObj.profit || 0);
+                userObj.profit = (currentProfit + availableAmount).toFixed(2);
+
+                // 3. Update Claimed Commission (To prevent re-transfer)
+                let currentClaimed = parseFloat(userObj.claimedCommission || 0);
+                userObj.claimedCommission = (currentClaimed + availableAmount).toFixed(2);
+
+                // 4. Save
+                userArray[userIndex] = userObj;
+                localStorage.setItem('users', JSON.stringify(userArray));
+                sessionStorage.setItem('registeredUser', JSON.stringify(userObj));
+
+                // 5. UI Updates
+                alreadyClaimed = parseFloat(userObj.claimedCommission);
+                document.getElementById('earnedCommissionValue').textContent = "$0.00"; // Reset view
+                
+                closeModal('transferModal');
+                showToast(`Success! $${availableAmount.toFixed(2)} transferred to balance.`);
+            } else {
+                showToast('User data error', 'error');
+            }
+        }
+        // --- TRANSFER LOGIC END ---
+
+
+        function renderDownlineList(downlineUsers) {
+            const listContainer = document.getElementById('downlineList');
+            listContainer.innerHTML = ''; 
+
+            if (downlineUsers && downlineUsers.length > 0) {
+                downlineUsers.forEach(user => {
+                    const item = document.createElement('div');
+                    item.className = 'downline-item';
+                    const displayEmail = user.email ? user.email.substring(0, 20) + '' : `User ID: ${user.uid}`;
+                    const depositAmount = parseFloat(user.teamRecharge || 0).toFixed(2);
+                    
+                    item.innerHTML = `
+                        <span class="email">${displayEmail}</span>
+                        <span class="uid">UID: ${user.uid}</span>
+                        <span class="vip-level">✓ ${user.vipLevel || 'N/A'}</span>
+                        <span class="deposit">Deposit: $${depositAmount}</span>
+                    `;
+                    listContainer.appendChild(item);
+                });
+            } else {
+                listContainer.innerHTML = '<div class="downline-item empty">No direct team members found.</div>';
+            }
+        }
+        
+        function calculateTeamStats(userArray, downlineEntries) {
+            let totalRecharge = 0;
+            let totalCommission = 0;
+            const downlineUsers = [];
+
+            if (!downlineEntries || downlineEntries.length === 0) {
+                return { totalRecharge: 0, totalCommission: 0, downlineUsers: [] };
+            }
+
+            downlineEntries.forEach(entry => {
+                const member = userArray.find(u => u.uid === entry.uid);
+                
+                if (member) {
+                    if (member.vipLevel && member.vipLevel !== "Level 0" && member.vipLevel !== "N/A") {
+                        totalCommission += 2; // Fixed $2 per VIP
+                    }
+                    totalRecharge += parseFloat(member.teamRecharge || 0); 
+
+                    downlineUsers.push({ 
+                        email: member.email || null, uid: member.uid, vipLevel: member.vipLevel || 'Level 0', teamRecharge: member.teamRecharge || '0.00' 
+                    });
+                } else {
+                    downlineUsers.push({ email: null, uid: entry.uid, vipLevel: 'N/A', teamRecharge: '0.00' });
+                }
+            });
+            
+            return { totalRecharge: totalRecharge, totalCommission: totalCommission, downlineUsers: downlineUsers };
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            const userEmail = sessionData.email;
+
+            if (!userEmail) return;
+
+            // Load Claimed Amount from DB
+            const userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const currentUserFullData = userArray.find(u => u.email === userEmail);
+            if(currentUserFullData) {
+                alreadyClaimed = parseFloat(currentUserFullData.claimedCommission || 0);
+            }
+
+            const referralMap = JSON.parse(localStorage.getItem('referralMap') || '{}');
+            const userData = userArray.find(u => u.email === userEmail); 
+
+            if (userData) {
+                const uid = userData.uid || "000000";
+                document.getElementById('displayCode').textContent = uid;
+                
+                const currentUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+                const referralUrl = `${currentUrl}/signup.html?ref=${uid}`;
+                document.getElementById('refLink').value = referralUrl;
+
+                const referrerEntry = referralMap[uid];
+                const downlineEntries = referrerEntry && referrerEntry.downline ? referrerEntry.downline : [];
+
+                const stats = calculateTeamStats(userArray, downlineEntries);
+                
+                // Set Global Commission Variable
+                calculatedCommission = stats.totalCommission;
+
+                // Calculate Display Amount (Total Generated - Already Claimed)
+                const displayableCommission = Math.max(0, calculatedCommission - alreadyClaimed);
+
+                document.getElementById('teamSizeValue').textContent = downlineEntries.length; 
+                document.getElementById('teamRechargeValue').textContent = '$' + stats.totalRecharge.toFixed(2);
+                document.getElementById('earnedCommissionValue').textContent = '$' + displayableCommission.toFixed(2);
+                
+                renderDownlineList(stats.downlineUsers);
+
+            } else {
+                document.getElementById('displayCode').textContent = "ERROR";
+            }
+        });
+
+        function copyLink() {
+            const copyText = document.getElementById("refLink");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); 
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                showToast("Referral Link Copied!", 'success'); 
+            });
+        }
+
+        // --- MATRIX SYMBOL ANIMATION (INSTANT START) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        const symbolCount = 35; // Number of falling streams
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            // Random Horizontal Position
+            span.style.left = Math.random() * 100 + 'vw';
+            
+            // Random Animation Duration (Slow Motion effect)
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            
+            // Random Font Size
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            // --- INSTANT START MAGIC ---
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            symbolContainer.appendChild(span);
+
+            // Cleanup
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+
+    </script>
+</body>
+</html>

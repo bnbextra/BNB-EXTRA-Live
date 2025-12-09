@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Edit Personal Info</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg'); 
+            background-size: cover; background-position: center; background-attachment: fixed; 
+            min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; color: white; 
+            padding-bottom: 50px; overflow-x: hidden;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.3; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* Security CSS */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in; }
+
+        .container { width: 100%; max-width: 420px; margin: 20px; padding: 20px; z-index: 10; }
+        
+        .back-btn { 
+            position: absolute; top: 20px; left: 20px; color: var(--neon-blue); 
+            font-size: 22px; text-decoration: none; z-index: 20; 
+            filter: drop-shadow(0 0 5px var(--neon-blue)); 
+        }
+        
+        .page-title { 
+            text-align: center; color: white; font-size: 24px; font-weight: 800; 
+            margin: 40px 0 20px; font-family: 'Orbitron'; text-shadow: 0 0 10px var(--neon-blue); 
+        }
+
+        /* FORM CARD */
+        .form-card {
+            background: rgba(15, 15, 30, 0.8); backdrop-filter: blur(15px);
+            border-radius: 25px; padding: 30px 25px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15); 
+            border: 1px solid var(--neon-blue);
+            animation: slideUp 0.5s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* Profile Pic Edit */
+        .img-section { text-align: center; margin-bottom: 25px; position: relative; }
+        .img-box { position: relative; width: 110px; height: 110px; margin: 0 auto; }
+        #profile-preview { 
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover; 
+            border: 2px solid var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue); 
+        }
+        .cam-btn {
+            position: absolute; bottom: 5px; right: 5px; 
+            background: var(--neon-pink); color: white; 
+            width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            border: 2px solid #050510; cursor: pointer; box-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        /* Inputs */
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .label { 
+            font-size: 13px; font-weight: bold; color: var(--neon-green); 
+            margin-bottom: 8px; display: block; text-shadow: 0 0 5px var(--neon-green);
+        }
+        
+        /* Dual Input Wrapper for Phone */
+        .input-wrapper { position: relative; display: flex; } 
+        .phone-input-group { position: relative; display: flex; width: 100%; }
+
+        #inpCountryCode { 
+            width: 70px; padding: 14px 5px 14px 10px; text-align: center; flex-shrink: 0;
+            margin-right: 10px; border-radius: 12px;
+            border: 1px solid var(--neon-blue); background: rgba(0,0,0,0.5); color: #ccc;
+        }
+        #inpMobile { 
+            width: 100%; padding-left: 15px; 
+        }
+        
+        .custom-input {
+            width: 100%; padding: 14px 14px 14px 45px; 
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px; font-size: 15px; 
+            background: rgba(0, 0, 0, 0.4); color: white;
+            outline: none; transition: 0.3s;
+        }
+        .custom-input:focus { 
+            border-color: var(--neon-pink); background: rgba(0, 0, 0, 0.6); 
+            box-shadow: 0 0 10px rgba(188, 19, 254, 0.3); 
+        }
+        
+        /* Error State */
+        .input-error { border-color: #ff4757 !important; background-color: rgba(255, 71, 87, 0.1) !important; animation: shake 0.4s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .input-icon { position: absolute; left: 15px; top: 16px; color: var(--neon-blue); font-size: 16px; }
+        .eye-icon { position: absolute; right: 15px; top: 16px; color: var(--neon-pink); cursor: pointer; }
+
+        .divider { height: 1px; background: rgba(255,255,255,0.1); margin: 25px 0; position: relative; }
+        .divider span { 
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%); 
+            background: #050510; padding: 0 10px; font-size: 12px; 
+            color: var(--neon-blue); font-weight: bold; border: 1px solid var(--neon-blue); border-radius: 10px;
+        }
+
+        .save-btn {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink));
+            color: white; border: none; border-radius: 50px; font-size: 16px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 0 15px rgba(188, 19, 254, 0.4); transition: 0.3s;
+            font-family: 'Orbitron';
+        }
+        .save-btn:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(0, 243, 255, 0.6); }
+
+        /* SUCCESS POPUP (Dark Theme) */
+        .popup-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .popup-box { 
+            background: #111; padding: 30px; border-radius: 20px; text-align: center; 
+            width: 80%; max-width: 300px; animation: popIn 0.3s ease; 
+            border: 1px solid var(--neon-green); box-shadow: 0 0 20px rgba(10, 255, 104, 0.2);
+        }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .s-icon { font-size: 50px; color: var(--neon-green); margin-bottom: 10px; text-shadow: 0 0 10px var(--neon-green); }
+        .e-icon { font-size: 50px; color: #ff4757; margin-bottom: 10px; text-shadow: 0 0 10px #ff4757; }
+        .popup-text { font-size: 18px; font-weight: bold; color: white; font-family: 'Orbitron'; }
+        .popup-desc { font-size: 13px; color: #aaa; margin-top: 5px; }
+
+        /* CROPPER MODAL */
+        .cropper-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 3000; flex-direction: column; }
+        .crop-container { flex: 1; overflow: hidden; position: relative; }
+        .crop-toolbar { height: 70px; background: #111; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; border-top: 1px solid var(--neon-blue); }
+        .crop-btn { padding: 8px 15px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; font-family: 'Orbitron'; }
+        .btn-cancel { background: #333; color: white; border: 1px solid #555; }
+        .btn-confirm { background: var(--neon-blue); color: black; box-shadow: 0 0 10px var(--neon-blue); }
+
+    </style>
+</head>
+<body>
+<script>
+        // --- MANDATORY LOGIN CHECK ---
+        (function() {
+            const userData = sessionStorage.getItem('registeredUser');
+            if (!userData || userData === 'null' || userData === 'undefined' || userData === '{}' || userData === '') {
+                document.body.style.display = 'none'; 
+                window.location.href = 'login.html';
+                return;
+            }
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        })();
+    </script>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <a href="profile_edit.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+
+    <div class="container">
+        <h2 class="page-title">Edit Personal Info</h2>
+
+        <div class="form-card">
+            
+            <div class="img-section">
+                <div class="img-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" id="profile-preview">
+                    <label for="file-upload" class="cam-btn"><i class="fa-solid fa-camera"></i></label>
+                    <input type="file" id="file-upload" accept="image/*" style="display: none;">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <span class="label">Full Name <span style="color:#ff4757">*</span></span>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user input-icon"></i>
+                    <input type="text" id="inpName" class="custom-input" placeholder="Your Name">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <span class="label">Email Address <span style="color:#ff4757">*</span></span>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-envelope input-icon"></i>
+                    <input type="email" id="inpEmail" class="custom-input" placeholder="Your Email" readonly style="opacity:0.7; cursor:not-allowed;">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <span class="label">Mobile Number <span style="color:#ff4757">*</span></span>
+                <div class="phone-input-group input-wrapper">
+                    <input type="text" id="inpCountryCode" value="+92" readonly>
+                    <input type="number" id="inpMobile" class="custom-input" placeholder="Mobile Number" style="border-radius: 0 12px 12px 0; border-left:none;">
+                </div>
+            </div>
+            <div class="divider"><span>SECURITY</span></div>
+
+            <div class="input-group">
+                <span class="label">Old Password</span>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" id="inpOldPass" class="custom-input" placeholder="Old Password Required">
+                    <i class="fa-solid fa-eye eye-icon" onclick="togglePass('inpOldPass')"></i>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <span class="label">New Password</span>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-key input-icon"></i>
+                    <input type="password" id="inpNewPass" class="custom-input" placeholder="Enter New Password">
+                    <i class="fa-solid fa-eye eye-icon" onclick="togglePass('inpNewPass')"></i>
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveData()">UPDATE PROFILE</button>
+
+        </div>
+    </div>
+
+    <div class="popup-overlay" id="statusPopup">
+        <div class="popup-box">
+            <i id="popupIcon" class="fa-solid fa-circle-check s-icon"></i>
+            <div id="popupTitle" class="popup-text">Success!</div>
+            <div id="popupDesc" class="popup-desc">Details updated successfully.</div>
+        </div>
+    </div>
+
+    <div class="cropper-overlay" id="cropperModal">
+        <div class="crop-container"><img id="image-to-crop" src=""></div>
+        <div class="crop-toolbar">
+            <button class="crop-btn btn-cancel" onclick="closeCropper()">Cancel</button>
+            <button class="crop-btn btn-confirm" id="cropSaveBtn">Save Photo</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <script>
+        // --- MATRIX SYMBOL ANIMATION ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        const symbolCount = 35; 
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            symbolContainer.appendChild(span);
+            setTimeout(() => { span.remove(); }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) createSymbol(true); 
+        setInterval(() => { createSymbol(false); }, 500); 
+
+
+        // --- LOAD DATA ---
+        let userData = {};
+        document.addEventListener("DOMContentLoaded", function() {
+            // Read active session email
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            const userEmail = sessionData.email;
+
+            // FIX: Read permanent data from localStorage for pre-filling
+            const storedUserArray = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // Find the current user in the array
+            userData = storedUserArray.find(u => u.email === userEmail) || {};
+
+            if (userData.email) {
+                document.getElementById('inpName').value = userData.fullName || "";
+                document.getElementById('inpEmail').value = userData.email || "";
+                document.getElementById('inpCountryCode').value = userData.countryCode || "+92";
+                document.getElementById('inpMobile').value = userData.mobileNumber || "";
+
+                if (userData.profilePic) {
+                    document.getElementById('profile-preview').src = userData.profilePic;
+                }
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+
+        // --- PASSWORD TOGGLE ---
+        function togglePass(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === "password" ? "text" : "password";
+        }
+
+        // --- VALIDATION & SAVE ---
+        function saveData() {
+            // Remove previous errors
+            document.querySelectorAll('.custom-input').forEach(el => el.classList.remove('input-error'));
+
+            const name = document.getElementById('inpName').value.trim();
+            const email = document.getElementById('inpEmail').value.trim();
+            const countryCode = document.getElementById('inpCountryCode').value.trim();
+            const mobileNumber = document.getElementById('inpMobile').value.trim();
+            const oldPass = document.getElementById('inpOldPass').value;
+            const newPass = document.getElementById('inpNewPass').value;
+
+            // 1. Check Mandatory Fields
+            if (!name) { showError('inpName', 'Name is required!'); return; }
+            if (!mobileNumber) { showError('inpMobile', 'Mobile is required!'); return; }
+
+            // 2. Fetch Permanent Data Array
+            const userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = userArray.findIndex(u => u.email === email);
+
+            if (userIndex === -1) { showError('inpName', 'User not found!'); return; }
+            let storedUser = userArray[userIndex]; 
+
+
+            // 3. Password Logic
+            let passwordChanged = false;
+
+            if (oldPass.length > 0 || newPass.length > 0) {
+                if (!oldPass || !newPass) { 
+                    showError(oldPass.length === 0 ? 'inpOldPass' : 'inpNewPass', 'Both fields required.');
+                    showPopup('error', 'Missing Input', 'Fill both Old and New Password.');
+                    return;
+                }
+
+                if (oldPass !== storedUser.password) {
+                    showError('inpOldPass', 'Wrong Password');
+                    showPopup('error', 'Wrong Password', 'Old password incorrect.');
+                    return;
+                }
+                
+                // Strength Check
+                const hasLength = newPass.length >= 8;
+                const hasCapital = /[A-Z]/.test(newPass);
+                const hasNumber = /[0-9]/.test(newPass);
+                const hasSymbol = /[!@#$%^&*()_+={}\[\]:;"'<>,.?/\\|]/.test(newPass);
+                
+                if (!(hasLength && hasCapital && hasNumber && hasSymbol)) {
+                    showError('inpNewPass', 'Weak Password');
+                    showPopup('error', 'Weak Password', '8+ chars, Caps, Num, Symbol required.');
+                    return;
+                }
+                
+                storedUser.password = newPass;
+                passwordChanged = true;
+            }
+
+            // 4. Update Permanent Fields
+            storedUser.fullName = name;
+            storedUser.countryCode = countryCode; 
+            storedUser.mobileNumber = mobileNumber; 
+            
+            const imgSrc = document.getElementById('profile-preview').src;
+            if (imgSrc.startsWith('data:image')) {
+                storedUser.profilePic = imgSrc;
+            }
+
+            storedUser.firstName = name.split(' ')[0];
+            
+            // 5. Save Back
+            localStorage.setItem('users', JSON.stringify(userArray)); 
+            sessionStorage.setItem('registeredUser', JSON.stringify(storedUser)); 
+
+            // 6. Success Feedback
+            showPopup('success', 'UPDATED!', passwordChanged ? 'Profile & Password updated.' : 'Personal info updated.');
+            
+            document.getElementById('inpOldPass').value = "";
+            document.getElementById('inpNewPass').value = "";
+        }
+
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.classList.add('input-error');
+            el.focus();
+            setTimeout(() => el.classList.remove('input-error'), 600);
+        }
+
+        function showPopup(type, title, msg) {
+            const overlay = document.getElementById('statusPopup');
+            const icon = document.getElementById('popupIcon');
+            const tit = document.getElementById('popupTitle');
+            const desc = document.getElementById('popupDesc');
+
+            if (type === 'error') {
+                icon.className = 'fa-solid fa-circle-xmark e-icon';
+                icon.style.color = '#ff4757';
+            } else {
+                icon.className = 'fa-solid fa-circle-check s-icon';
+                icon.style.color = 'var(--neon-green)';
+            }
+            tit.innerText = title;
+            desc.innerText = msg;
+
+            overlay.style.display = 'flex';
+            setTimeout(() => { overlay.style.display = 'none'; }, 2000);
+        }
+
+        // --- IMAGE CROPPER LOGIC ---
+        let cropper;
+        const fileInput = document.getElementById('file-upload');
+        const cropperModal = document.getElementById('cropperModal');
+        const imageToCrop = document.getElementById('image-to-crop');
+        const profilePreview = document.getElementById('profile-preview');
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    imageToCrop.src = ev.target.result;
+                    cropperModal.style.display = 'flex';
+                    if (cropper) cropper.destroy();
+                    cropper = new Cropper(imageToCrop, { aspectRatio: 1, viewMode: 1 });
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        document.getElementById('cropSaveBtn').addEventListener('click', () => {
+            if (cropper) {
+                const canvas = cropper.getCroppedCanvas({ width: 300, height: 300 });
+                profilePreview.src = canvas.toDataURL();
+                closeCropper();
+            }
+        });
+
+        function closeCropper() {
+            cropperModal.style.display = 'none';
+            fileInput.value = ""; 
+        }
+
+    </script>
+</body>
+</html>

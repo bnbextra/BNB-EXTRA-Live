@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw Profit - BNB EXTRA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg'); 
+            background-size: cover; background-position: center; background-attachment: fixed; 
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center; 
+            padding-bottom: 20px; color: white; overflow-x: hidden;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.3; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* Security CSS */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in; }
+
+        .back-btn { 
+            position: absolute; top: 20px; left: 20px; color: var(--neon-blue); 
+            font-size: 22px; text-decoration: none; z-index: 10; 
+            filter: drop-shadow(0 0 5px var(--neon-blue)); 
+        }
+        
+        .container {
+            width: 95%; max-width: 420px; margin-top: 60px;
+            background: rgba(15, 15, 30, 0.8); backdrop-filter: blur(15px);
+            border-radius: 25px; padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1); 
+            border: 1px solid var(--neon-blue); z-index: 5;
+        }
+
+        .page-title { 
+            text-align: center; font-size: 26px; font-weight: 800; margin-bottom: 25px; 
+            font-family: 'Orbitron'; text-shadow: 0 0 10px var(--neon-blue); color: white;
+        }
+
+        /* Balance Card */
+        .balance-card {
+            background: rgba(255, 255, 255, 0.05); padding: 20px; border-radius: 15px; 
+            text-align: center; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.2);
+        }
+        .balance-label { font-size: 14px; opacity: 0.8; margin-bottom: 5px; text-transform: uppercase; color: #ccc; }
+        .balance-amount { font-size: 36px; font-weight: 800; color: var(--neon-pink); font-family: 'Orbitron'; text-shadow: 0 0 10px var(--neon-pink); }
+
+        /* Form */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { 
+            display: block; margin-bottom: 8px; font-size: 14px; 
+            color: var(--neon-green); font-weight: 600; padding-left: 5px; text-shadow: 0 0 5px var(--neon-green);
+        }
+        
+        .wallet-display {
+            background: rgba(0, 0, 0, 0.4); padding: 15px; border-radius: 12px;
+            font-size: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid var(--neon-blue); box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+        .wallet-text { 
+            color: white; font-weight: bold; width: 70%; 
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; 
+        }
+        .change-wallet { 
+            color: var(--neon-pink); text-decoration: none; font-size: 12px; font-weight: bold; 
+            border: 1px solid var(--neon-pink); padding: 5px 12px; border-radius: 20px; transition: 0.3s;
+        }
+        .change-wallet:hover { background: var(--neon-pink); color: black; box-shadow: 0 0 10px var(--neon-pink); }
+
+        .input-box {
+            position: relative; background: rgba(0, 0, 0, 0.4); border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center;
+            transition: 0.3s;
+        }
+        .input-box:focus-within { border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 243, 255, 0.3); }
+
+        .input-box i { padding: 0 15px; color: var(--neon-blue); transition: 0.3s; }
+        
+        .input-box input {
+            width: 100%; padding: 15px 10px 15px 0; background: transparent; border: none;
+            color: white; font-size: 16px; outline: none; font-family: 'Rajdhani'; font-weight: bold;
+        }
+        .toggle-pass { position: absolute; right: 15px; cursor: pointer; color: var(--neon-pink) !important; }
+
+        .fee-info { 
+            font-size: 12px; color: #aaa; margin-top: 8px; 
+            display: flex; justify-content: space-between; padding: 0 5px;
+        }
+        .final-amt { color: var(--neon-green); font-weight: bold; font-family: 'Orbitron'; }
+
+        .withdraw-btn {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink));
+            color: white; border: none; border-radius: 50px; font-size: 18px; font-weight: bold;
+            cursor: pointer; margin-top: 15px; box-shadow: 0 0 20px rgba(188, 19, 254, 0.4);
+            transition: 0.3s; letter-spacing: 1px; font-family: 'Orbitron';
+        }
+        .withdraw-btn:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(0, 243, 255, 0.6); }
+
+        /* Popups (Dark Theme) */
+        .popup-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.9); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); 
+        }
+        .popup-box { 
+            background: #111; color: white; padding: 30px; border-radius: 20px; 
+            text-align: center; width: 85%; max-width: 350px; animation: popIn 0.3s ease; 
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2); border: 1px solid var(--neon-blue);
+        }
+        @keyframes popIn { from {transform: scale(0.5); opacity:0;} to {transform: scale(1); opacity:1;} }
+        
+        .e-icon { font-size: 50px; color: #ff4757; margin-bottom: 15px; text-shadow: 0 0 10px #ff4757; }
+        .s-icon { font-size: 50px; color: var(--neon-green); margin-bottom: 15px; text-shadow: 0 0 10px var(--neon-green); }
+        .lock-icon { font-size: 50px; color: #ff9d00; margin-bottom: 15px; text-shadow: 0 0 15px #ff9d00; }
+        
+        .popup-title { font-size: 22px; font-weight: bold; margin-bottom: 5px; font-family: 'Orbitron'; }
+        .popup-desc { font-size: 14px; color: #aaa; margin-bottom: 20px; line-height: 1.5; }
+        
+        .close-btn { 
+            background: transparent; color: var(--neon-blue); border: 1px solid var(--neon-blue); padding: 10px 25px; 
+            border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: 'Orbitron';
+        }
+        .close-btn:hover { background: var(--neon-blue); color: black; box-shadow: 0 0 15px var(--neon-blue); }
+
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <script>
+        // --- MANDATORY LOGIN CHECK ---
+        (function() {
+            const userData = sessionStorage.getItem('registeredUser');
+            if (!userData || userData === 'null' || userData === 'undefined' || userData === '{}' || userData === '') {
+                document.body.style.display = 'none'; 
+                window.location.href = 'login.html';
+                return;
+            }
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        })();
+    </script>
+
+    <a href="home.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+
+    <div class="container">
+        <div class="page-title">Withdraw Profit</div>
+
+        <div class="balance-card">
+            <div class="balance-label">Withdrawable Profit</div>
+            <div class="balance-amount">$<span id="availProfit">0.00</span></div>
+        </div>
+
+        <div class="form-group">
+            <label>Receiving Wallet</label>
+            <div class="wallet-display">
+                <span id="displayWallet" class="wallet-text">Checking...</span>
+                <a href="wallet.html" class="change-wallet">Change</a>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Amount ($)</label>
+            <div class="input-box">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <input type="number" id="wAmount" placeholder="Min $5.00">
+            </div>
+            <div class="fee-info">
+                <span>Fee: 5%</span> 
+                <span class="final-amt" id="finalRec">Receive: $0.00</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Login Password</label>
+            <div class="input-box">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="wPass" placeholder="Confirm Identity">
+                <i class="fa-solid fa-eye toggle-pass" onclick="togglePass()"></i>
+            </div>
+        </div>
+
+        <button class="withdraw-btn" onclick="withdraw()">CONFIRM</button>
+    </div>
+
+    <div class="popup-overlay" id="errPopup">
+        <div class="popup-box">
+            <div class="e-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div class="popup-title" style="color:#ff4757;">Failed!</div>
+            <p id="errMsg" class="popup-desc">Error details here.</p>
+            <button class="close-btn" onclick="closeErr()">Try Again</button>
+        </div>
+    </div>
+
+    <div class="popup-overlay" id="freezePopup">
+        <div class="popup-box" style="border-color:#ff9d00; box-shadow: 0 0 30px rgba(255, 157, 0, 0.3);">
+            <div class="lock-icon"><i class="fa-solid fa-lock"></i></div>
+            <div class="popup-title" style="color:#ff9d00;">WITHDRAW RESTRICTED</div>
+            <p class="popup-desc" style="color:#ddd;">
+                Your withdrawal function is locked.<br>
+                Requirement: <b>2 NEW VIP Members</b>.<br>
+                Status: Checking...
+            </p>
+            <button class="close-btn" onclick="document.getElementById('freezePopup').style.display='none'" style="color:#ff9d00; border-color:#ff9d00;">I Understand</button>
+        </div>
+    </div>
+
+    <div class="popup-overlay" id="succPopup">
+        <div class="popup-box">
+            <div class="s-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="popup-title" style="color:var(--neon-green);">Submitted!</div>
+            <p class="popup-desc">Your profit withdrawal request is being processed.</p>
+        </div>
+    </div>
+
+    <script>
+        
+        // --- MATRIX SYMBOL ANIMATION (INSTANT START) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        const symbolCount = 35; 
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            symbolContainer.appendChild(span);
+
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+
+
+        // Helper to find and update a user in the array
+        function findAndUpdateUserInArray(userEmail, updateCallback) {
+            const userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = userArray.findIndex(u => u.email === userEmail);
+
+            if (userIndex !== -1) {
+                const updatedUser = updateCallback(userArray[userIndex]);
+                userArray[userIndex] = updatedUser;
+                localStorage.setItem('users', JSON.stringify(userArray));
+                return updatedUser;
+            }
+            return null;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // Read session data to get the active user's identifier
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            
+            if (!sessionData.email) return;
+
+            // FIX 1: Read permanent data from the users array for display
+            const storedUserArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userData = storedUserArray.find(u => u.email === sessionData.email);
+
+            if (userData) {
+                // Balance Show
+                document.getElementById('availProfit').textContent = userData.profit || "0.00";
+                
+                // Wallet Check (Reads from permanent storage)
+                if (userData.walletAddress) {
+                    document.getElementById('displayWallet').textContent = userData.walletAddress;
+                } else {
+                    document.getElementById('displayWallet').textContent = "Not Bound";
+                    document.getElementById('displayWallet').style.color = "#ff4757";
+                }
+            }
+        });
+
+        // Auto Calculate Fee
+        document.getElementById('wAmount').addEventListener('input', function() {
+            const val = parseFloat(this.value);
+            if(val > 0) { 
+                const fee = val * 0.05;
+                const receive = val - fee;
+                document.getElementById('finalRec').textContent = "Receive: $" + receive.toFixed(2); 
+            } else { 
+                document.getElementById('finalRec').textContent = "Receive: $0.00"; 
+            }
+        });
+
+        function withdraw() {
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            const userEmail = sessionData.email;
+            
+            const userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = userArray.findIndex(u => u.email === userEmail);
+
+            if (userIndex === -1) { showError("Error: Account data missing from permanent storage."); return; }
+            
+            let storedUser = userArray[userIndex]; 
+            
+            const amount = parseFloat(document.getElementById('wAmount').value);
+            const pass = document.getElementById('wPass').value;
+            const profitBalance = parseFloat(storedUser.profit || 0);
+
+            // --- ACCOUNT STATUS CHECKS ---
+            
+            // 1. Check Global Freeze (Admin Manual Ban)
+            if (storedUser.status === 'Frozen') {
+                showError("ACCOUNT SUSPENDED! Contact Support.");
+                return;
+            }
+
+            // 2. Check Withdrawal Freeze (Task-Based Lock)
+            if (storedUser.withdrawFrozen === true) {
+                
+                // AUTO UNFREEZE LOGIC START
+                const myUid = storedUser.uid;
+                
+                // 1. Get Current Total VIPs
+                const currentVipCount = userArray.filter(u => u.referrerUid === myUid && u.vipLevel !== 'Level 0' && u.vipLevel !== undefined).length;
+
+                // 2. Get Baseline (Count when admin froze the account)
+                // Agar baseline save nahi hua (old data), to default 0 maano
+                const baseline = storedUser.freezeBaseline !== undefined ? storedUser.freezeBaseline : 0;
+                
+                // 3. Calculate Requirement (Baseline + 2 New)
+                const requiredCount = baseline + 2;
+
+                console.log(`Checking Unfreeze: Current=${currentVipCount}, Baseline=${baseline}, Required=${requiredCount}`);
+
+                if (currentVipCount >= requiredCount) {
+                    // Conditions Met! Unfreeze immediately and proceed.
+                    storedUser.withdrawFrozen = false;
+                    delete storedUser.freezeBaseline; // Clear baseline
+                    
+                    userArray[userIndex] = storedUser;
+                    localStorage.setItem('users', JSON.stringify(userArray));
+                    
+                    // Proceed with withdrawal code below... (Code continues to validation)
+                } else {
+                    // Conditions NOT Met. Show Warning Popup.
+                    // Update popup text dynamically to show progress
+                    const needed = requiredCount - currentVipCount;
+                    document.querySelector('#freezePopup .popup-desc').innerHTML = `
+                        Your withdrawal is locked <br><br>
+                        <b>Requirement:</b> You must add <b>2 NEW</b> VIP members to your team.<br>
+                        <b>Progress:</b> You need <b>${needed}</b> more new VIP(s).
+                    `;
+                    document.getElementById('freezePopup').style.display = 'flex';
+                    return;
+                }
+                // AUTO UNFREEZE LOGIC END
+            }
+
+            // Validations
+            if (!storedUser.walletAddress) { showError("Please bind a wallet first!"); return; }
+            if (!amount || amount < 5) { showError("Minimum withdrawal is $5."); return; }
+            if (amount > profitBalance) { showError("Insufficient Profit Balance!"); return; }
+            if (pass !== storedUser.password) { showError("Incorrect Password!"); return; }
+
+
+            // 1. Deduct from PROFIT (Update the object in the array)
+            storedUser.profit = (profitBalance - amount).toFixed(2);
+            userArray[userIndex] = storedUser; 
+            
+            // 2. Save Permanent Array and Update Session
+            localStorage.setItem('users', JSON.stringify(userArray)); 
+            sessionStorage.setItem('registeredUser', JSON.stringify(storedUser)); 
+
+            // 3. Create Admin Request
+            const newRequest = {
+                id: Date.now(),
+                user: storedUser.fullName,
+                uid: storedUser.uid,
+                amount: amount,
+                wallet: storedUser.walletAddress,
+                status: 'Pending',
+                date: new Date().toLocaleString(),
+                type: 'Profit Withdrawal'
+            };
+
+            // 4. Save to Admin List
+            let requests = JSON.parse(localStorage.getItem('withdrawalRequests') || '[]');
+            requests.unshift(newRequest);
+            localStorage.setItem('withdrawalRequests', JSON.stringify(requests)); 
+
+            // 5. Add to User History
+            let history = JSON.parse(localStorage.getItem('txHistory') || '[]');
+            history.unshift({ 
+                uid: storedUser.uid, 
+                type: 'Withdraw', 
+                amount: `-$${amount.toFixed(2)}`, 
+                date: new Date().toLocaleString(), 
+                status: 'Pending', 
+                typeDetail: 'Profit Payout' 
+            });
+            localStorage.setItem('txHistory', JSON.stringify(history)); 
+
+            // Success Popup
+            document.getElementById('succPopup').style.display = 'flex';
+            setTimeout(() => { window.location.href = 'finance_history.html'; }, 2000);
+        }
+
+        function showError(msg) {
+            document.getElementById('errMsg').textContent = msg;
+            document.getElementById('errPopup').style.display = 'flex';
+        }
+        function closeErr() { 
+            document.getElementById('errPopup').style.display = 'none'; 
+        }
+        function togglePass() {
+            const input = document.getElementById('wPass');
+            input.type = input.type === "password" ? "text" : "password";
+        }
+    </script>
+</body>
+</html>

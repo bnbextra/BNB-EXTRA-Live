@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binance Pay Deposit</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            padding-bottom: 20px; color: white; overflow-x: hidden;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.3; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* Security CSS */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in; }
+
+        .back-btn { 
+            position: absolute; top: 20px; left: 20px; color: var(--neon-blue); 
+            font-size: 22px; z-index: 10; text-decoration: none; 
+            filter: drop-shadow(0 0 5px var(--neon-blue));
+        }
+
+        /* --- Main Container --- */
+        .container {
+            width: 95%; max-width: 420px; margin-top: 60px;
+            background: rgba(15, 15, 30, 0.8); backdrop-filter: blur(15px);
+            border-radius: 25px; padding: 25px; text-align: center;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15); 
+            border: 1px solid var(--neon-blue); z-index: 5;
+        }
+
+        .header img { 
+            width: 50px; margin-bottom: 5px; border-radius: 50%; 
+            box-shadow: 0 0 15px #f3ba2f;
+        }
+        .header h2 { 
+            font-size: 22px; font-weight: 700; margin-bottom: 15px; color: white; 
+            text-shadow: 0 0 10px #f3ba2f; font-family: 'Orbitron';
+        }
+
+        /* Plan Info Box */
+        .plan-info-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #f3ba2f;
+            padding: 15px; border-radius: 8px; margin-bottom: 15px;
+            text-align: left; display: flex; align-items: center; justify-content: space-between;
+            box-shadow: inset 0 0 10px rgba(243, 186, 47, 0.1);
+        }
+        .plan-label { font-size: 12px; color: #aaa; display: block; text-transform: uppercase; }
+        .plan-value { font-size: 18px; font-weight: bold; color: #f3ba2f; text-shadow: 0 0 5px #f3ba2f; font-family: 'Orbitron'; }
+        .plan-icon { font-size: 24px; color: #f3ba2f; margin-right: 10px; text-shadow: 0 0 10px #f3ba2f; }
+
+        /* Instruction Box */
+        .instruction-box {
+            background: rgba(255, 69, 58, 0.15);
+            border-left: 4px solid #ff453a;
+            padding: 15px; border-radius: 8px; margin-bottom: 20px;
+            text-align: left; font-size: 12px; color: #e0e0e0; line-height: 1.5;
+            border: 1px solid rgba(255, 69, 58, 0.2);
+            box-shadow: 0 0 15px rgba(255, 69, 58, 0.1);
+        }
+        .instruction-box strong { color: #ff6b6b; font-weight: bold; text-transform: uppercase; }
+
+        /* QR Section */
+        .qr-box {
+            background: white; padding: 10px; border-radius: 15px; display: inline-block;
+            margin-bottom: 20px; box-shadow: 0 0 20px rgba(243, 186, 47, 0.5);
+            border: 2px solid #f3ba2f;
+        }
+        .qr-box img { width: 130px; height: 130px; object-fit: contain; }
+
+        /* Copy ID Section */
+        .copy-id-box {
+            background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 25px; border: 1px dashed #f3ba2f;
+        }
+        .pay-id-label { font-size: 11px; color: #f3ba2f; display: block; margin-bottom: 2px; }
+        .pay-id-val { 
+            font-size: 18px; font-weight: 800; color: white; letter-spacing: 2px; 
+            font-family: 'Orbitron'; text-shadow: 0 0 5px #f3ba2f;
+        }
+        
+        .copy-btn {
+            background: transparent; color: #f3ba2f; border: 1px solid #f3ba2f; 
+            padding: 6px 15px; border-radius: 20px; font-size: 11px; font-weight: bold; 
+            cursor: pointer; transition: 0.3s; font-family: 'Orbitron';
+        }
+        .copy-btn:hover { background: #f3ba2f; color: #0d0645; box-shadow: 0 0 10px #f3ba2f; }
+
+        /* Form */
+        .form-group { text-align: left; margin-bottom: 20px; }
+        .form-group label { 
+            display: block; margin-bottom: 8px; font-size: 13px; 
+            color: var(--neon-blue); font-weight: 600; padding-left: 5px; text-shadow: 0 0 5px var(--neon-blue);
+        }
+        
+        .input-box {
+            position: relative; background: rgba(0, 0, 0, 0.4); border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center;
+            transition: 0.3s;
+        }
+        .input-box:focus-within { border-color: var(--neon-pink); box-shadow: 0 0 10px rgba(188, 19, 254, 0.3); }
+
+        .input-box i { padding: 0 15px; color: var(--neon-blue); }
+        .input-box input {
+            width: 100%; padding: 15px 10px 15px 0; background: transparent; border: none;
+            color: white; font-size: 16px; outline: none; font-weight: bold; font-family: 'Rajdhani';
+        }
+
+        /* Screenshot Upload */
+        .file-upload-wrapper {
+            position: relative; width: 100%; height: 60px;
+            border: 2px dashed #f3ba2f; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.3s; margin-top: 5px; background: rgba(243, 186, 47, 0.05);
+        }
+        .file-upload-wrapper:hover { background: rgba(243, 186, 47, 0.15); box-shadow: 0 0 15px rgba(243, 186, 47, 0.2); }
+        .file-upload-wrapper input[type="file"] {
+            position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+        }
+        .upload-text { font-size: 14px; color: #ddd; display: flex; align-items: center; gap: 8px; }
+        .upload-text i { font-size: 20px; color: #f3ba2f; }
+
+        .submit-btn {
+            width: 100%; padding: 18px; background: linear-gradient(135deg, #f3ba2f, #d35400);
+            color: white; border: none; border-radius: 50px; font-size: 18px; font-weight: bold;
+            cursor: pointer; margin-top: 15px; box-shadow: 0 0 20px rgba(243, 186, 47, 0.4);
+            transition: 0.3s; letter-spacing: 1px; font-family: 'Orbitron';
+        }
+        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(243, 186, 47, 0.6); }
+
+        /* Popups (Dark Theme) */
+        .popup-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.9); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); 
+        }
+        .popup-box { 
+            background: #111; color: white; padding: 30px; border-radius: 20px; 
+            text-align: center; width: 85%; max-width: 320px; animation: popIn 0.3s ease; 
+            border: 1px solid var(--neon-blue); box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+        }
+        @keyframes popIn { from {transform: scale(0.5); opacity:0;} to {transform: scale(1); opacity:1;} }
+        
+        .e-icon { font-size: 50px; color: #ff4757; margin-bottom: 15px; text-shadow: 0 0 10px #ff4757; }
+        .s-icon { font-size: 50px; color: var(--neon-green); margin-bottom: 15px; text-shadow: 0 0 10px var(--neon-green); }
+        .popup-title { font-size: 22px; font-weight: bold; margin-bottom: 5px; font-family: 'Orbitron'; }
+        .popup-desc { font-size: 14px; color: #aaa; margin-bottom: 20px; }
+
+        .close-btn { 
+            background: transparent; color: var(--neon-blue); border: 1px solid var(--neon-blue); padding: 10px 25px; 
+            border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: 'Orbitron';
+        }
+        .close-btn:hover { background: var(--neon-blue); color: black; box-shadow: 0 0 15px var(--neon-blue); }
+
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <script>
+        // --- MANDATORY LOGIN CHECK ---
+        (function() {
+            const userData = sessionStorage.getItem('registeredUser');
+            if (!userData || userData === 'null' || userData === 'undefined' || userData === '{}' || userData === '') {
+                document.body.style.display = 'none'; 
+                window.location.href = 'login.html';
+                return;
+            }
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        })();
+    </script>
+
+    <a href="payments.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+
+    <div class="container">
+        <div class="header">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/e8/Binance_Logo.svg" alt="Binance">
+            <h2>Binance Pay</h2>
+        </div>
+
+        <div class="plan-info-box">
+            <div>
+                <span class="plan-label">Selected Plan</span>
+                <span class="plan-value" id="displayPlanName">Loading...</span>
+            </div>
+            <i class="fa-solid fa-gem plan-icon"></i>
+        </div>
+
+        <div class="instruction-box">
+            <i class="fa-solid fa-circle-exclamation" style="color: #ff4757;"></i> 
+            <strong> Important Instruction:</strong><br>
+            Please transfer the exact <strong style="color:white;">Selected Plan Amount</strong> to the Pay ID provided below. After transfer, enter the correct <strong>Transaction ID</strong> and upload a valid <strong>Payment Screenshot</strong>.
+            <br><br>
+            <span style="color: #ff4757;">⚠️ Warning:</span> Incorrect details or wrong ID will result in the rejection of your deposit request.
+        </div>
+
+        <div class="qr-box">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=581687547" alt="QR Code">
+        </div>
+
+        <div class="copy-id-box">
+            <div>
+                <span class="pay-id-label">Official Pay ID</span>
+                <span class="pay-id-val" id="adminPayID">581687547</span>
+            </div>
+            <button class="copy-btn" onclick="copyID()">COPY</button>
+        </div>
+
+        <div class="form-group">
+            <label>Amount to Pay ($)</label>
+            <div class="input-box">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <input type="number" id="depAmount" readonly style="color:var(--neon-green);">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Transaction ID (TxID)</label>
+            <div class="input-box">
+                <i class="fa-solid fa-receipt"></i>
+                <input type="text" id="txID" placeholder="Enter TxID / Hash">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Upload Payment Screenshot</label>
+            <div class="file-upload-wrapper">
+                <input type="file" id="screenshotInput" accept="image/*" onchange="updateFileName()">
+                <div class="upload-text" id="uploadLabel">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Click to Upload Proof
+                </div>
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="submitDeposit()">CONFIRM RECHARGE</button>
+    </div>
+
+    <div class="popup-overlay" id="errPopup">
+        <div class="popup-box">
+            <div class="e-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div class="popup-title" style="color:#ff4757;">Failed!</div>
+            <p id="errMsg" class="popup-desc">Error details.</p>
+            <button class="close-btn" onclick="document.getElementById('errPopup').style.display = 'none'">Close</button>
+        </div>
+    </div>
+
+    <div class="popup-overlay" id="succPopup">
+        <div class="popup-box">
+            <div class="s-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="popup-title" style="color:var(--neon-green);">Submitted!</div>
+            <p class="popup-desc">Your deposit request has been sent for approval.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- MATRIX SYMBOL ANIMATION (INSTANT START) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        const symbolCount = 35; 
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            symbolContainer.appendChild(span);
+
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+
+        // --- Page Load Logic ---
+        document.addEventListener("DOMContentLoaded", function() {
+            // Get Amount from sessionStorage
+            const savedAmount = sessionStorage.getItem('selectedDepositAmount');
+            const amountInput = document.getElementById('depAmount');
+            const planNameDisplay = document.getElementById('displayPlanName');
+
+            if (savedAmount) {
+                amountInput.value = savedAmount;
+                
+                // 2. Logic to guess Plan Name based on Amount
+                let pName = "VIP Plan";
+                if(savedAmount == "5.00") pName = "VIP 1 (Bronze)";
+                else if(savedAmount == "10.00") pName = "VIP 2 (Silver)";
+                else if(savedAmount == "25.00") pName = "VIP 3 (Gold)";
+                else if(savedAmount == "50.00") pName = "VIP 4 (Platinum)";
+                
+                planNameDisplay.textContent = pName;
+            } else {
+                amountInput.readOnly = false; 
+                planNameDisplay.textContent = "Custom Deposit";
+            }
+        });
+
+        // Copy Function
+        function copyID() {
+            const id = document.getElementById('adminPayID').innerText;
+            navigator.clipboard.writeText(id);
+            const btn = document.querySelector('.copy-btn');
+            btn.innerText = "COPIED!";
+            setTimeout(() => btn.innerText = "COPY", 2000);
+        }
+
+        // File Name Update
+        function updateFileName() {
+            const input = document.getElementById('screenshotInput');
+            const label = document.getElementById('uploadLabel');
+            if(input.files && input.files[0]) {
+                label.innerHTML = `<i class="fa-solid fa-check"></i> ${input.files[0].name.substring(0, 20)}...`;
+                label.style.color = "var(--neon-green)";
+            }
+        }
+
+        // Submit Logic (CRITICAL FIX)
+        function submitDeposit() {
+            const amount = document.getElementById('depAmount').value;
+            const txID = document.getElementById('txID').value.trim();
+            const fileInput = document.getElementById('screenshotInput');
+            
+            // FIX 1: Read user data from sessionStorage (active session)
+            const userSessionData = JSON.parse(sessionStorage.getItem('registeredUser'));
+            
+            const planName = document.getElementById('displayPlanName').textContent;
+
+            // Validation
+            if (!amount) { showError("Amount is missing."); return; }
+            if (!txID) { showError("Please enter Transaction ID."); return; }
+            if (fileInput.files.length === 0) { showError("Please upload payment screenshot."); return; }
+
+            // Create Request Object (runs inside reader.onload)
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const base64Image = e.target.result; // This is the image text code
+
+                // FIX 2: Create object using the data from the active session
+                const newDeposit = {
+                    user: userSessionData ? userSessionData.fullName : "Unknown",
+                    uid: userSessionData ? userSessionData.uid : "000000",
+                    amount: amount,
+                    plan: planName,
+                    method: "Binance Pay", 
+                    txID: txID, // This key is correctly set as 'txID'
+                    status: "Pending",
+                    date: new Date().toLocaleString(),
+                    proof: base64Image // Saving actual image code
+                };
+
+                // FIX 3: Save to Admin List (MUST BE localStorage for persistence)
+                let depositRequests = JSON.parse(localStorage.getItem('depositRequests') || '[]');
+                depositRequests.unshift(newDeposit);
+                localStorage.setItem('depositRequests', JSON.stringify(depositRequests));
+
+                // FIX 4: Save to User History (MUST BE localStorage)
+                let history = JSON.parse(localStorage.getItem('txHistory') || '[]');
+                history.unshift({ 
+                    uid: userSessionData.uid, // NEW: Inject User ID for filtering
+                    type: 'Deposit', amount: `+$${amount}`, date: new Date().toLocaleString(), 
+                    status: 'Pending', typeDetail: 'Binance Pay' 
+                });
+                localStorage.setItem('txHistory', JSON.stringify(history));
+
+                // Show Success
+                document.getElementById('succPopup').style.display = 'flex';
+                setTimeout(() => {
+                    sessionStorage.removeItem('selectedDepositAmount'); // Clear temp amount
+                    window.location.href = 'finance_history.html';
+                }, 2500);
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function showError(msg) {
+            document.getElementById('errMsg').textContent = msg;
+            document.getElementById('errPopup').style.display = 'flex';
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Earning - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- General Reset & Fonts --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Background Image with Overlay */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            padding-top: 60px; padding-bottom: 90px;
+            color: white; overflow-x: hidden;
+            opacity: 1; transition: opacity 0.4s;
+        }
+
+        /* --- LOGO --- */
+        .logo { 
+            width: 90px; height: auto; display: block; margin: 0 auto 10px; 
+            filter: drop-shadow(0 0 10px var(--neon-blue)); 
+        }
+
+        /* --- CURRENCY SYMBOL ANIMATION LAYER (Matrix Style) --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        
+        .symbol {
+            position: absolute; 
+            color: var(--neon-blue); /* Neon Blue Symbols */
+            font-family: 'Orbitron', monospace;
+            opacity: 0.4; 
+            font-size: 14px;
+            user-select: none;
+            text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* --- Announcement Banner --- */
+        .announcement-banner {
+            position: fixed; top: 5px; left: 5px; right: 5px; border-radius: 20px;
+            background: linear-gradient(90deg, rgba(5,5,16,0.9), rgba(188, 19, 254, 0.2));
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-green); padding: 12px 0; z-index: 1000;
+            overflow: hidden; white-space: nowrap; 
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+        .announcement-banner span {
+            display: inline-block; padding-left: 100%;
+            animation: marquee 20s linear infinite; font-weight: bold; font-size: 14px; font-family: 'Orbitron';
+        }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        /* --- Main Container --- */
+        .container {
+            width: 90%; max-width: 420px;
+            background: var(--glass-bg); backdrop-filter: blur(15px);
+            border-radius: 20px; padding: 25px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+            border: var(--card-border);
+            text-align: center; margin-top: 40px; z-index: 10;
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        h1 { color: var(--neon-blue); font-size: 24px; margin-bottom: 25px; font-family: 'Orbitron'; text-transform: uppercase; }
+
+        /* --- Stats Grid --- */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        
+        .info-card {
+            background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 15px;
+            color: white; text-align: center; border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s; position: relative; overflow: hidden;
+        }
+        .info-card:hover { transform: translateY(-3px); border-color: var(--neon-pink); box-shadow: 0 0 15px rgba(188, 19, 254, 0.3); }
+        
+        .info-card h2 { font-size: 12px; font-weight: 400; color: #aaa; margin-bottom: 5px; text-transform: uppercase; }
+        .info-card p { font-size: 20px; font-weight: bold; margin: 0; font-family: 'Orbitron'; }
+        .currency { color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); }
+
+        /* --- ACTIVE PLAN CARD --- */
+        .plan-card {
+            background: linear-gradient(135deg, rgba(188, 19, 254, 0.2), rgba(0, 243, 255, 0.2));
+            background-size: 200% 200%;
+            grid-column: span 2; display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; cursor: pointer;
+            animation: gradientMove 5s ease infinite;
+            border: 1px solid var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+        .plan-card:active { transform: scale(0.98); }
+
+        @keyframes gradientMove { 
+            0% { background-position: 0% 50%; } 
+            50% { background-position: 100% 50%; } 
+            100% { background-position: 0% 50%; } 
+        }
+
+        .plan-card-content { text-align: left; }
+        .plan-card p { color: white; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; font-family: 'Orbitron'; }
+        .click-hint { font-size: 10px; color: var(--neon-blue); font-weight: normal; margin-top: 2px; }
+
+        /* --- Action Buttons Grid --- */
+        .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px; }
+
+        .action-btn {
+            border: 1px solid rgba(255,255,255,0.1); padding: 20px 15px; border-radius: 18px;
+            color: white; font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: all 0.3s ease; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); text-decoration: none;
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(5px);
+        }
+        .action-btn i { font-size: 24px; margin-bottom: 5px; color: var(--neon-blue); }
+        .action-btn:hover { 
+            transform: translateY(-5px); border-color: var(--neon-pink); 
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.4); 
+        }
+        .action-btn:hover i { color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); }
+
+        /* Button Colors */
+        .btn-vip:hover { border-color: #ffd700; box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
+        .btn-vip:hover i { color: #ffd700; }
+
+        .btn-deposit:hover { border-color: var(--neon-green); box-shadow: 0 0 15px rgba(10, 255, 104, 0.4); }
+        .btn-deposit:hover i { color: var(--neon-green); }
+
+        .btn-withdraw:hover { border-color: #ff4757; box-shadow: 0 0 15px rgba(255, 71, 87, 0.4); }
+        .btn-withdraw:hover i { color: #ff4757; }
+
+        /* New Team Button Style */
+        .btn-team:hover { border-color: #e67e22; box-shadow: 0 0 15px rgba(230, 126, 34, 0.4); }
+        .btn-team:hover i { color: #e67e22; }
+
+        .btn-profile { /* Reset grid column */ background: linear-gradient(90deg, rgba(0, 243, 255, 0.05), rgba(188, 19, 254, 0.05)); }
+
+        /* Locked Button Style */
+        .btn-locked {
+            background: #222 !important; color: #555 !important; cursor: not-allowed; border-color: #333;
+            pointer-events: none; filter: grayscale(100%); box-shadow: none;
+        }
+        .btn-locked i { color: #555 !important; }
+
+        .footer { margin-top: 30px; font-size: 12px; color: rgba(255, 255, 255, 0.4); }
+
+        /* --- Bottom Navigation --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(5, 5, 16, 0.95); backdrop-filter: blur(10px);
+            display: flex; justify-content: space-around; padding: 15px;
+            box-shadow: 0 -5px 20px rgba(0, 243, 255, 0.1); 
+            border-top: 1px solid rgba(0, 243, 255, 0.2); border-radius: 20px 20px 0 0;
+            z-index: 999;
+        }
+        .nav-item {
+            color: #666; text-decoration: none; display: flex; flex-direction: column;
+            align-items: center; gap: 4px; font-size: 12px; transition: 0.3s;
+        }
+        .nav-item i { font-size: 20px; margin-bottom: 2px; }
+        .nav-item.active { color: var(--neon-blue); font-weight: bold; text-shadow: 0 0 10px var(--neon-blue); }
+        .nav-item.active i { transform: translateY(-3px); }
+
+        /* --- STYLISH FROZEN POPUP --- */
+        .frozen-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 2000;
+            justify-content: center; align-items: center; backdrop-filter: blur(5px);
+        }
+        .frozen-card {
+            background: #111; width: 85%; max-width: 320px;
+            padding: 30px; border-radius: 20px; text-align: center;
+            box-shadow: 0 0 30px rgba(255, 71, 87, 0.6); border: 1px solid #ff4757;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .frozen-icon {
+            width: 80px; height: 80px; background: rgba(255, 71, 87, 0.1);
+            color: #ff4757; font-size: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; border: 1px solid #ff4757;
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.4);
+        }
+        .frozen-card h2 { color: #fff; font-size: 22px; margin-bottom: 10px; font-weight: 800; font-family: 'Orbitron'; letter-spacing: 1px; }
+        .frozen-card p { color: #aaa; font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+        .btn-dismiss {
+            background: #ff4757; color: white; border: none; padding: 12px 25px;
+            border-radius: 50px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.4);
+        }
+        .btn-dismiss:hover { background: #e04050; }
+
+        /* Welcome Popup Styles */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 9999;
+            align-items: center; justify-content: center; backdrop-filter: blur(8px);
+        }
+        .modal-card {
+            background: #111; width: 90%; max-width: 350px; padding: 25px; 
+            border-radius: 20px; text-align: center; position: relative; 
+            animation: zoomIn 0.3s ease; border: 1px solid var(--neon-blue);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+        }
+        .modal-card h2 { color: white; text-shadow: 0 0 10px var(--neon-blue); font-family: 'Orbitron'; }
+        .modal-card ul li span { color: #ddd; }
+        .welcome-btn {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink));
+            color: white; border: none; padding: 12px; width: 100%; 
+            border-radius: 12px; font-weight: bold; font-size: 16px; cursor: pointer;
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.5);
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div id="welcomePopup" class="modal-overlay">
+        <div class="modal-card">
+            <div style="font-size: 40px; margin-bottom: 10px;">✨</div>
+            <h2>Earn with BNB EXTRA</h2>
+            <ul style="text-align: left; font-size: 14px; color: #aaa; list-style: none; padding: 0; margin-bottom: 20px;">
+                <li style="margin-bottom: 10px; display:flex; gap:10px; align-items:center;">
+                    <i class="fa-solid fa-gem" style="color: #ffd700;"></i>
+                    <span><b>Activate VIP:</b> Deposit to start earning.</span>
+                </li>
+                <li style="margin-bottom: 10px; display:flex; gap:10px; align-items:center;">
+                    <i class="fa-solid fa-list-check" style="color: var(--neon-blue);"></i>
+                    <span><b>Daily Tasks:</b> Reset daily at <b>09:00 AM</b>.</span>
+                </li>
+                <li style="margin-bottom: 10px; display:flex; gap:10px; align-items:center;">
+                    <i class="fa-solid fa-users" style="color: var(--neon-green);"></i>
+                    <span><b>Invite Bonus:</b> <b>$2</b> Flat Bonus per VIP referral.</span>
+                </li>
+                <li style="display:flex; gap:10px; align-items:center;">
+                    <i class="fa-solid fa-wallet" style="color: #ff4757;"></i>
+                    <span><b>Withdrawal:</b> Transfer commission at <b>$10</b>.</span>
+                </li>
+            </ul>
+            <button onclick="closeWelcomePopup()" class="welcome-btn">Let's Start!</button>
+        </div>
+    </div>
+
+    <script>
+        // --- MANDATORY LOGIN CHECK ---
+        (function() {
+            const userData = sessionStorage.getItem('registeredUser');
+            if (!userData || userData === 'null' || userData === 'undefined' || userData === '{}' || userData === '') {
+                document.body.style.display = 'none'; 
+                window.location.href = 'login.html';
+                return;
+            }
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        })();
+
+        // --- WELCOME POPUP LOGIC ---
+        function closeWelcomePopup() {
+            document.getElementById('welcomePopup').style.display = 'none';
+            sessionStorage.setItem('welcomeShown', 'true');
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // Show Popup
+            if (!sessionStorage.getItem('welcomeShown')) {
+                document.getElementById('welcomePopup').style.display = 'flex';
+            }
+
+            // --- CRITICAL FIX FOR REAL-TIME UPDATE ---
+            // 1. Get Session Data (only for email lookup)
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser'));
+            
+            if (sessionData && sessionData.email) {
+                // 2. Get FRESH Data from LocalStorage (The Single Source of Truth)
+                const allUsers = JSON.parse(localStorage.getItem('users') || '[]');
+                
+                // 3. Find the specific user record in the array
+                // Fallback to sessionData only if not found in array (new user edge case)
+                const currentUser = allUsers.find(u => u.email === sessionData.email) || sessionData;
+
+                // 4. Update UI with the FRESH data
+                document.getElementById('welcomeText').textContent = `Welcome, ${currentUser.firstName || 'User'}`;
+                document.getElementById('displayBalance').textContent = parseFloat(currentUser.balance || 0).toFixed(2);
+                document.getElementById('displayEarnings').textContent = parseFloat(currentUser.profit || 0).toFixed(2);
+                
+                const plan = (!currentUser.vipLevel || currentUser.vipLevel === "Level 0") ? "No Plan" : currentUser.vipLevel;
+                document.getElementById('displayPlan').textContent = plan;
+
+                // Frozen Check (Using fresh status)
+                if (currentUser.status === 'Frozen') {
+                    document.getElementById('frozenModal').style.display = 'flex';
+                    const lockThese = ['btn-deposit', 'btn-withdraw', 'btn-vip'];
+                    lockThese.forEach(id => {
+                        const btn = document.getElementById(id);
+                        if (btn) {
+                            btn.classList.add('btn-locked');
+                            btn.href = "#";
+                            btn.innerHTML = `<i class="fa-solid fa-lock"></i> LOCKED`;
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <div class="announcement-banner">
+        <span>☙ Welcome to BNB EXTRA! | ➥ New VIP Plans Available Now | ✓ Earn More with Daily Tasks! | ⚡︎˖ ࣪  Fast Withdrawals!</span>
+    </div>
+
+    <div class="container">
+        <img src="https://i.ibb.co/zVHjbh3z/Picsart-25-12-08-16-11-02-646.png" alt="Logo" class="logo">
+        
+        <h1 id="welcomeText">Welcome User</h1>
+
+        <div class="stats-grid">
+            <div class="info-card">
+                <h2>Total Balance</h2>
+                <p class="currency">$<span id="displayBalance">...</span></p>
+            </div>
+
+            <div class="info-card">
+                <h2>Total Earnings</h2>
+                <p class="currency">$<span id="displayEarnings">...</span></p>
+            </div>
+
+            <div class="info-card plan-card" onclick="window.location.href='vip_status.html'">
+                <div class="plan-card-content">
+                    <h2>Active Plan</h2>
+                    <p><i class="fa-solid fa-crown"></i> <span id="displayPlan">Checking...</span></p>
+                    <span class="click-hint">Tap to view details</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="font-size: 18px; color: white; opacity: 0.8;"></i>
+            </div>
+        </div>
+
+        <div class="button-grid">
+            <a href="plans.html" class="action-btn btn-vip" id="btn-vip">
+                <i class="fa-solid fa-crown"></i> VIP Plans
+            </a>
+            <a href="plans.html" class="action-btn btn-deposit" id="btn-deposit">
+                <i class="fa-solid fa-wallet"></i> Deposit
+            </a>
+            <a href="withdraw.html" class="action-btn btn-withdraw" id="btn-withdraw">
+                <i class="fa-solid fa-money-bill-transfer"></i> Withdraw
+            </a>
+            <a href="tasks.html" class="action-btn btn-tasks">
+                <i class="fa-solid fa-list-check"></i> Tasks
+            </a>
+            
+            <a href="team.html" class="action-btn btn-team" id="btn-team">
+                <i class="fa-solid fa-users"></i> My Team
+            </a>
+
+            <a href="profile_edit.html" class="action-btn btn-profile">
+                <i class="fa-solid fa-user-gear"></i> Profile
+            </a>
+        </div>
+
+        <div class="footer">
+            <p>© 2018-2025 BNB EXTRA. All rights reserved.</p>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="home.html" class="nav-item active">
+            <i class="fa-solid fa-house"></i> <span>Home</span>
+        </a>
+        <a href="tasks.html" class="nav-item">
+            <i class="fa-solid fa-list-check"></i> <span>Tasks</span>
+        </a>
+        <a href="team.html" class="nav-item">
+            <i class="fa-solid fa-users"></i> <span>Team</span>
+        </a>
+        <a href="plans.html" class="nav-item">
+            <i class="fa-solid fa-gem"></i> <span>Plans</span>
+        </a>
+        <a href="me.html" class="nav-item">
+            <i class="fa-solid fa-user"></i> <span>Me</span>
+        </a>
+    </nav>
+
+    <div id="frozenModal" class="frozen-overlay">
+        <div class="frozen-card">
+            <div class="frozen-icon"><i class="fa-solid fa-lock"></i></div>
+            <h2>ACCOUNT FROZEN</h2>
+            <p>Your account has been temporarily restricted by the administrator. You cannot deposit or withdraw funds.</p>
+            <button class="btn-dismiss" onclick="document.getElementById('frozenModal').style.display='none'">I Understand</button>
+        </div>
+    </div>
+
+    <script>
+        // --- SYMBOL ANIMATION SCRIPT (Instant Start) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const container = document.getElementById('symbolContainer');
+        const symbolCount = 35; 
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            container.appendChild(span);
+
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BNB EXTRA - Terms & Conditions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(20, 20, 30, 0.7);
+            --border-color: rgba(0, 243, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.92), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+            padding: 40px 20px; color: white; overflow-x: hidden;
+        }
+
+        /* --- BACKGROUND ANIMATION CONTAINER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1; overflow: hidden;
+        }
+        
+        .symbol {
+            position: absolute; 
+            color: var(--neon-green); 
+            font-family: 'Orbitron', monospace;
+            opacity: 0.4; 
+            user-select: none;
+            text-shadow: 0 0 5px var(--neon-green);
+            animation: fall linear forwards; /* 'forwards' to ensure flow */
+        }
+
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* --- BACK BUTTON --- */
+        .back-btn {
+            position: fixed; top: 20px; left: 20px;
+            color: var(--neon-blue); font-size: 20px; text-decoration: none; z-index: 100;
+            background: rgba(0,0,0,0.6); padding: 12px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; width: 45px; height: 45px;
+            border: 1px solid var(--border-color);
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        .back-btn:hover { 
+            color: black; background: var(--neon-blue); 
+            box-shadow: 0 0 15px var(--neon-blue); 
+            transform: scale(1.1); 
+        }
+
+        /* --- MAIN CONTENT CONTAINER --- */
+        .container {
+            max-width: 800px; width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px; padding: 40px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--border-color);
+            animation: slideUp 0.8s ease-out;
+            margin-top: 30px; margin-bottom: 50px;
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HEADER --- */
+        .header { text-align: center; margin-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; }
+        
+        .header h1 {
+            font-family: 'Orbitron', sans-serif; font-size: 36px; 
+            margin-bottom: 5px; color: white; font-weight: 700;
+            text-shadow: 0 0 10px rgba(255,255,255,0.2); letter-spacing: 2px;
+        }
+        .header span { color: var(--neon-blue); text-shadow: 0 0 15px var(--neon-blue); } 
+
+        .header p { font-size: 14px; color: #aaa; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; }
+
+        /* --- SECTIONS --- */
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px; margin-bottom: 15px; color: var(--neon-pink);
+            display: flex; align-items: center; gap: 12px;
+            text-shadow: 0 0 8px rgba(188, 19, 254, 0.4);
+        }
+        .section h2 i { font-size: 22px; color: var(--neon-blue); }
+
+        .section p {
+            font-size: 16px; line-height: 1.6; color: #ddd; text-align: justify;
+            font-weight: 400; letter-spacing: 0.5px;
+        }
+
+        .section ul { margin-left: 15px; margin-top: 15px; list-style: none; }
+        .section ul li { 
+            margin-bottom: 10px; color: #ccc; font-size: 15px; 
+            display: flex; align-items: start; gap: 10px;
+        }
+        .section ul li::before {
+            content: '>'; color: var(--neon-green); font-weight: bold; font-family: monospace; font-size: 18px; line-height: 20px;
+        }
+
+        /* --- RISK BOX --- */
+        .risk-box {
+            border: 1px solid var(--neon-pink); 
+            background: linear-gradient(45deg, rgba(188, 19, 254, 0.1), transparent);
+            padding: 20px; border-radius: 10px; margin-top: 15px;
+            box-shadow: inset 0 0 20px rgba(188, 19, 254, 0.1);
+        }
+        .risk-warning { color: var(--neon-pink); font-size: 14px; font-weight: bold; margin-top: 10px !important; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- FOOTER --- */
+        .footer {
+            text-align: center; margin-top: 50px; padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 13px; color: #666;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050510; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--neon-pink); }
+
+        @media(max-width: 768px) {
+            .container { padding: 25px 20px; }
+            .header h1 { font-size: 28px; }
+            .section h2 { font-size: 18px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <a href="javascript:history.back()" class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i>
+    </a>
+
+    <div class="container">
+        <div class="header">
+            <h1>BNB <span>EXTRA</span></h1>
+            <p>Terms & Conditions of Service</p>
+        </div>
+
+        <div class="section">
+            <h2><i class="fa-solid fa-circle-info"></i> 1. Introduction</h2>
+            <p>
+                Welcome to <strong>BNB EXTRA</strong>! These Terms govern your access to our decentralized earning platform. By connecting your wallet or registering an account, you agree to execute smart contracts and participate in our ecosystem under these rules.
+            </p>
+        </div>
+
+        <div class="section">
+            <h2><i class="fa-solid fa-user-shield"></i> 2. Eligibility & Security</h2>
+            <p>To ensure a secure environment, you confirm that:</p>
+            <ul>
+                <li>You are at least 18 years of age.</li>
+                <li>Your account credentials and withdrawal passwords are confidential.</li>
+                <li>You will not use multiple accounts to exploit the referral system.</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2><i class="fa-solid fa-triangle-exclamation"></i> 3. Risk Disclosure</h2>
+            <div class="risk-box">
+                <p>
+                    Participation in digital asset programs involves market volatility. While we strive for stability, the value of assets may fluctuate based on global market conditions.
+                </p>
+                <p class="risk-warning">
+                    * By proceeding, you acknowledge that you understand these risks.
+                </p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2><i class="fa-solid fa-wallet"></i> 4. Deposits & Withdrawals</h2>
+            <p>
+                All transactions are processed on the blockchain. BNB EXTRA ensures:
+            </p>
+            <ul>
+                <li>Withdrawals are processed within the stipulated timeframe (usually 24 hours).</li>
+                <li>A minor network fee (Gas Fee) may apply to transactions.</li>
+                <li>Transactions once confirmed on the blockchain cannot be reversed.</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2><i class="fa-solid fa-gavel"></i> 5. Account Termination</h2>
+            <p>
+                We reserve the right to freeze or terminate accounts found violating our policies, including but not limited to fraudulent activities, spamming, or using automated bots.
+            </p>
+        </div>
+
+        <div class="footer">
+            <p>© 2018- 2025 BNB EXTRA. All rights reserved.</p>
+            <p>Decentralized & Secure.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- MATRIX RAIN / SYMBOL ANIMATION SCRIPT (INSTANT START) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const container = document.getElementById('symbolContainer');
+        const symbolCount = 35; // Increased for fuller look
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            // Random Horizontal Position
+            span.style.left = Math.random() * 100 + 'vw';
+            
+            // Random Animation Duration (Slow Motion effect: 10s to 25s)
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            
+            // Random Font Size
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            // --- INSTANT START MAGIC ---
+            // If isInitial is true, set a negative animation-delay.
+            // This tells CSS "act like this animation started X seconds ago"
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1; // e.g., -5s
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            container.appendChild(span);
+
+            // Cleanup after animation ends
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        // 1. Create Initial Batch (Instantly fills screen)
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        // 2. Continue generating new symbols
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+
+    </script>
+
+</body>
+</html>

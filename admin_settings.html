@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings - Secure Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(15, 15, 30, 0.95);
+            --card-shadow: 0 0 25px rgba(0, 243, 255, 0.2); 
+            --danger: #ff4757;
+            --success: #0aff68;
+            
+            --font-display: 'Neuropol', 'Orbitron', monospace;
+            --font-body: 'Rajdhani', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-body); }
+        
+        body { 
+            display: flex; 
+            background-color: var(--bg-dark); 
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; 
+            background-position: center;
+            min-height: 100vh; 
+            padding: 20px 10px;
+            color: white;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.15; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* --- CONTAINER & HEADER --- */
+        .container { max-width: 800px; width: 100%; margin: 0 auto; position: relative; z-index: 10; }
+        .header {
+            color: var(--neon-pink); font-family: var(--font-display); font-size: 28px;
+            margin-bottom: 25px; text-align: center; text-shadow: 0 0 10px var(--neon-pink);
+            letter-spacing: 1px;
+        }
+        .back-link { 
+            position: absolute; top: 5px; left: 5px; color: var(--neon-blue); 
+            text-decoration: none; font-size: 18px; transition: 0.3s;
+        }
+        .back-link:hover { text-shadow: 0 0 8px var(--neon-blue); }
+
+        /* --- SETTINGS GRID --- */
+        .settings-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 25px; 
+        }
+        .setting-card { 
+            background: rgba(0, 0, 0, 0.6); 
+            padding: 25px; border-radius: 15px; 
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.2); 
+            border: 1px solid rgba(188, 19, 254, 0.4);
+            text-align: center;
+            transition: 0.3s;
+        }
+        .setting-card:hover { transform: translateY(-5px); box-shadow: 0 0 25px rgba(188, 19, 254, 0.4); }
+        
+        .setting-card h3 { 
+            color: var(--neon-green); 
+            font-family: var(--font-display); 
+            margin-bottom: 20px; 
+            font-size: 16px;
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+
+        /* Action Buttons */
+        .action-button { 
+            width: 100%; padding: 12px; 
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--neon-blue); color: var(--neon-blue); 
+            font-weight: bold; border-radius: 8px; cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1); 
+            transition: 0.3s;
+            text-transform: uppercase; font-family: 'Orbitron'; letter-spacing: 1px;
+        }
+        .action-button:hover { background: var(--neon-blue); color: black; box-shadow: 0 0 20px var(--neon-blue); }
+
+
+        /* --- NEON MODAL STYLES --- */
+        .modal-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.9); z-index: 2000; align-items: center; 
+            justify-content: center; backdrop-filter: blur(8px); 
+        }
+        .modal-box { 
+            background: var(--glass-bg); width: 90%; max-width: 400px; 
+            border-radius: 15px; 
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.3); 
+            border: 1px solid var(--neon-green); 
+            padding: 25px; 
+            animation: slideIn 0.3s ease;
+            position: relative;
+        }
+        @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-box h4 { 
+            color: var(--neon-green); 
+            font-family: var(--font-display); 
+            margin-bottom: 25px; font-size: 20px; text-align: center;
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+        .modal-box label { 
+            display: block; 
+            color: var(--neon-blue); 
+            font-weight: 600; 
+            margin-bottom: 8px; 
+            margin-top: 15px; 
+            font-size: 13px;
+            font-family: 'Orbitron';
+        }
+        .modal-box input { 
+            width: 100%; padding: 12px; border-radius: 8px; 
+            border: 1px solid rgba(188, 19, 254, 0.5); 
+            background: rgba(0, 0, 0, 0.6); 
+            color: white; 
+            margin-bottom: 5px; 
+            font-family: 'Rajdhani';
+            font-size: 15px;
+        }
+        .modal-box input:focus { outline: none; border-color: var(--neon-pink); box-shadow: 0 0 15px rgba(188, 19, 254, 0.3); }
+        
+        .modal-box button[type="submit"] { 
+            margin-top: 25px; 
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-blue));
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.4); 
+            width: 100%;
+            padding: 12px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer;
+            font-family: 'Orbitron';
+        }
+        .close-modal { 
+            position: absolute; top: 15px; right: 15px; color: var(--danger); 
+            font-size: 24px; cursor: pointer; z-index: 2001; 
+            text-shadow: 0 0 5px var(--danger);
+            transition: 0.3s;
+        }
+        .close-modal:hover { transform: scale(1.1); text-shadow: 0 0 10px var(--danger); }
+
+        /* Status Messages inside Modal */
+        .error-msg { 
+            color: var(--danger); font-size: 13px; margin-top: 15px; text-align: center; 
+            text-shadow: 0 0 3px var(--danger); font-weight: 600; min-height: 20px;
+        }
+
+        /* --- STYLISH TOAST NOTIFICATIONS (NO ALERT) --- */
+        #toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 3000;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            min-width: 300px; padding: 15px 20px; border-radius: 10px;
+            background: rgba(15, 15, 30, 0.95);
+            color: white; font-family: 'Rajdhani', sans-serif;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            display: flex; align-items: center; gap: 15px;
+            animation: slideInToast 0.4s ease forwards;
+            border-left: 4px solid;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toast.success { border-left-color: var(--success); box-shadow: 0 0 20px rgba(10, 255, 104, 0.2); }
+        .toast.error { border-left-color: var(--danger); box-shadow: 0 0 20px rgba(255, 71, 87, 0.2); }
+        
+        .toast i { font-size: 24px; }
+        .toast.success i { color: var(--success); }
+        .toast.error i { color: var(--danger); }
+
+        .toast-content strong { display: block; font-family: 'Orbitron'; font-size: 14px; margin-bottom: 4px; letter-spacing: 0.5px; }
+        .toast-content span { font-size: 14px; color: #ddd; }
+
+        @keyframes slideInToast {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOutToast {
+            to { opacity: 0; transform: translateX(20px); }
+        }
+        
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+    <div id="toast-container"></div>
+
+    <div class="container">
+        <a href="admin_home.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> </a>
+        <div class="header">SECURE ADMIN SETTINGS</div>
+
+        <div class="settings-grid">
+            
+            <div class="setting-card">
+                <i class="fa-solid fa-user-shield" style="color:var(--neon-green); font-size:40px; margin-bottom:15px; text-shadow:0 0 10px var(--neon-green);"></i>
+                <h3>Change Admin Username</h3>
+                <button class="action-button" onclick="openSettingsModal('username')">Update Username</button>
+            </div>
+
+            <div class="setting-card">
+                <i class="fa-solid fa-lock" style="color:var(--neon-pink); font-size:40px; margin-bottom:15px; text-shadow:0 0 10px var(--neon-pink);"></i>
+                <h3>Change Admin Password</h3>
+                <button class="action-button" onclick="openSettingsModal('password')">Update Password</button>
+            </div>
+
+            <div class="setting-card">
+                <i class="fa-solid fa-key" style="color:var(--neon-blue); font-size:40px; margin-bottom:15px; text-shadow:0 0 10px var(--neon-blue);"></i>
+                <h3>Change Master Reset PIN</h3>
+                <button class="action-button" onclick="openSettingsModal('pin')">Update Master PIN</button>
+            </div>
+            
+        </div>
+        
+    </div>
+    
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-box">
+            <i class="fa-solid fa-xmark close-modal" onclick="closeModal('settingsModal')"></i>
+            <h4 id="modalTitle">Settings</h4>
+            
+            <form id="settingsForm" onsubmit="event.preventDefault(); saveSettings(document.getElementById('modalType').value)">
+                
+                <input type="hidden" id="modalType" value="">
+
+                <div id="dynamicFields"></div>
+
+                <label for="currentPass"><i class="fa-solid fa-shield-halved"></i> Confirm Current Password</label>
+                <input type="password" id="currentPass" required placeholder="Enter current admin password to verify">
+
+                <p class="error-msg" id="modalError"></p>
+
+                <button type="submit" id="modalSaveBtn">SAVE CHANGES</button>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // --- ANIMATION LOGIC ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolCount = 30; 
+        function createSymbol(isInitial = false) {
+            const container = document.getElementById('symbolContainer');
+            if (!container) return; 
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else { span.style.animationDelay = '0s'; }
+            container.appendChild(span);
+            setTimeout(() => { span.remove(); }, duration * 1000);
+        }
+
+        // --- AUTH CHECK ---
+        (function() {
+            if (!sessionStorage.getItem('isAdminLoggedIn')) { 
+                window.location.href = 'admin_login.html'; 
+            }
+            if (!localStorage.getItem('adminCreds')) {
+                const defaultCreds = { username: 'admin', password: '123', resetPin: '000000' }; 
+                localStorage.setItem('adminCreds', JSON.stringify(defaultCreds));
+            }
+        })();
+
+        // --- CREDENTIALS HELPER ---
+        function getAdminCreds() {
+            const stored = JSON.parse(localStorage.getItem('adminCreds'));
+            const defaultCreds = { username: 'admin', password: '123', resetPin: '000000' }; 
+            
+            const currentCreds = {
+                username: stored && stored.username ? String(stored.username).trim() : defaultCreds.username,
+                password: stored && stored.password ? stored.password : defaultCreds.password,
+                resetPin: stored && stored.resetPin ? String(stored.resetPin).trim() : defaultCreds.resetPin
+            };
+            return currentCreds;
+        }
+
+        function saveNewCred(key, newValue) {
+            let creds = JSON.parse(localStorage.getItem('adminCreds'));
+            if (!creds) creds = getAdminCreds(); 
+
+            if (key === 'username') {
+                creds.username = String(newValue).trim();
+            } else if (key === 'password') {
+                creds.password = newValue;
+            } else if (key === 'resetPin') {
+                creds.resetPin = String(newValue).trim();
+            }
+            
+            localStorage.setItem('adminCreds', JSON.stringify(creds));
+        }
+
+        // --- STYLISH TOAST FUNCTION (Replaces Alert) ---
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const iconClass = type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation';
+
+            toast.innerHTML = `
+                <i class="fa-solid ${iconClass}"></i>
+                <div class="toast-content">
+                    <strong>${title}</strong>
+                    <span>${message}</span>
+                </div>
+            `;
+
+            container.appendChild(toast);
+
+            // Auto Remove
+            setTimeout(() => {
+                toast.style.animation = 'fadeOutToast 0.5s forwards';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+        
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+
+        // --- DYNAMIC MODAL LOGIC ---
+        function openSettingsModal(type) {
+            const fieldsContainer = document.getElementById('dynamicFields');
+            const currentCreds = getAdminCreds();
+            let html = '';
+            let title = '';
+            
+            document.getElementById('modalError').innerText = '';
+            document.getElementById('currentPass').value = '';
+            
+            if (type === 'username') {
+                title = 'Change Admin Username';
+                html = `
+                    <label>Current Username (Read-Only)</label>
+                    <input type="text" value="${currentCreds.username}" disabled style="color:var(--neon-green); opacity:0.7; border-color:var(--neon-green);">
+                    <label for="newUsernameValue">New Username</label>
+                    <input type="text" id="newUsernameValue" required placeholder="Enter new username">
+                `;
+            } else if (type === 'password') {
+                title = 'Change Admin Password';
+                html = `
+                    <label for="newPasswordValue">New Password</label>
+                    <input type="password" id="newPasswordValue" required placeholder="Enter new password">
+                    <label for="confirmPasswordValue">Confirm New Password</label>
+                    <input type="password" id="confirmPasswordValue" required placeholder="Confirm new password">
+                `;
+            } else if (type === 'pin') {
+                title = 'Change Master Reset PIN';
+                html = `
+                    <label for="newPinValue">New Reset PIN (6 Digits)</label>
+                    <input type="text" id="newPinValue" required maxlength="6" placeholder="Enter new 6-digit PIN">
+                    <p style="color:#aaa; font-size:11px; margin-top:-5px; margin-bottom:10px;">Current PIN: <span style="font-family:monospace; color:var(--neon-blue);">${currentCreds.resetPin}</span></p>
+                `;
+            }
+
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalType').value = type;
+            fieldsContainer.innerHTML = html;
+            openModal('settingsModal');
+        }
+
+
+        // --- SECURE SAVE LOGIC ---
+        function saveSettings(type) {
+            const currentPass = document.getElementById('currentPass').value;
+            const modalError = document.getElementById('modalError');
+            const creds = getAdminCreds();
+            modalError.innerText = '';
+            
+            // VERIFICATION
+            if (currentPass !== creds.password) {
+                modalError.innerText = 'Incorrect Current Password.';
+                showToast("ERROR", "Incorrect Current Password", "error");
+                return;
+            }
+
+            let newValue;
+            let successMessage;
+            let logoutRequired = false;
+
+            // VALIDATION
+            if (type === 'username') {
+                newValue = document.getElementById('newUsernameValue').value.trim();
+                if (!newValue) { modalError.innerText = 'Username cannot be empty.'; return; }
+                saveNewCred('username', newValue);
+                successMessage = `Username changed to ${newValue}.`;
+                logoutRequired = true;
+
+            } else if (type === 'password') {
+                const newPass = document.getElementById('newPasswordValue').value;
+                const confirmPass = document.getElementById('confirmPasswordValue').value;
+
+                if (newPass !== confirmPass) { modalError.innerText = 'Passwords do not match.'; return; }
+                if (newPass.length < 3) { modalError.innerText = 'Password too short.'; return; }
+                
+                saveNewCred('password', newPass);
+                successMessage = 'Password updated successfully.';
+                logoutRequired = true;
+
+            } else if (type === 'pin') {
+                newValue = document.getElementById('newPinValue').value.trim();
+                if (newValue.length !== 6 || isNaN(newValue)) { modalError.innerText = 'PIN must be 6 digits.'; return; }
+                
+                saveNewCred('resetPin', newValue);
+                successMessage = `Master PIN updated successfully.`;
+                logoutRequired = false; 
+            }
+            
+            // SUCCESS
+            showToast("SUCCESS", successMessage, 'success');
+            closeModal('settingsModal');
+            
+            if (logoutRequired) {
+                setTimeout(() => {
+                    sessionStorage.removeItem('isAdminLoggedIn');
+                    window.location.href = 'admin_login.html';
+                }, 1500);
+            }
+        }
+
+        // --- EXECUTION ---
+        document.addEventListener("DOMContentLoaded", function() {
+            const container = document.getElementById('symbolContainer');
+            if (container) {
+                 for(let i=0; i<symbolCount; i++) createSymbol(true); 
+                 setInterval(() => { createSymbol(false); }, 500); 
+            }
+        });
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(15, 15, 30, 0.9);
+            --card-shadow: 0 0 25px rgba(0, 243, 255, 0.15); 
+            --active-item: var(--neon-blue);
+            --danger: #ff4757;
+            --success: #0aff68;
+            
+            --font-display: 'Neuropol', 'Orbitron', monospace; 
+            --font-body: 'Rajdhani', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-body); }
+        
+        body { 
+            display: flex; 
+            background-color: var(--bg-dark); 
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; 
+            background-position: center;
+            min-height: 100vh; 
+            padding: 20px 10px;
+            color: white;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.15; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* --- CONTAINER & HEADER --- */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+        .header {
+            color: var(--neon-pink);
+            font-family: var(--font-display); 
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-align: center;
+            text-shadow: 0 0 10px var(--neon-pink);
+            letter-spacing: 1px;
+        }
+        .back-link { 
+            position: absolute; 
+            top: 5px; 
+            left: 5px; 
+            color: var(--neon-blue); 
+            text-decoration: none;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+        .back-link:hover { text-shadow: 0 0 8px var(--neon-blue); }
+
+
+        /* --- TABLE & TOOLS --- */
+        .table-container { 
+            background: var(--glass-bg); 
+            padding: 20px; border-radius: 15px; 
+            box-shadow: var(--card-shadow); 
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            overflow-x: auto;
+        }
+        .section-title { 
+            font-size: 18px; font-weight: bold; margin-bottom: 15px; 
+            color: var(--neon-green); 
+            border-left: 4px solid var(--neon-green); 
+            padding-left: 10px; 
+            font-family: var(--font-display);
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+        
+        /* Search Bar */
+        .search-container { margin-bottom: 15px; position: relative; }
+        .search-container i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--neon-blue); }
+        .search-container input { 
+            width: 100%; padding: 12px 15px 12px 45px; 
+            border: 1px solid rgba(0, 243, 255, 0.3); 
+            border-radius: 8px; font-size: 14px; 
+            background: rgba(0, 0, 0, 0.4); color: white;
+            font-family: 'Rajdhani';
+        }
+        .search-container input:focus { outline: none; border-color: var(--neon-pink); box-shadow: 0 0 10px rgba(188, 19, 254, 0.3); }
+
+        /* Table Styles */
+        table { width: 100%; border-collapse: collapse; min-width: 1200px; } 
+        th { 
+            background: rgba(0, 243, 255, 0.15); 
+            color: var(--neon-blue); 
+            text-align: left; padding: 15px; font-size: 13px; font-weight: 700; 
+            font-family: var(--font-display); 
+            letter-spacing: 0.5px;
+        }
+        td { padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1); color: white; vertical-align: middle; font-size: 14px; }
+        
+        /* Inline Editing */
+        .edit-input, select.edit-input { 
+            width: 90px; padding: 8px; border: 1px solid rgba(188, 19, 254, 0.5); 
+            border-radius: 5px; font-size: 13px; 
+            background: rgba(0, 0, 0, 0.6); 
+            color: var(--neon-green);
+            font-family: 'Rajdhani'; font-weight: bold;
+        }
+        
+        /* Action Buttons */
+        .action-btn { padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; color: white; margin-right: 5px; transition: 0.2s; white-space: nowrap; font-family: 'Orbitron'; font-weight: bold; }
+        .btn-edit { background: rgba(0, 243, 255, 0.2); border: 1px solid var(--neon-blue); color: var(--neon-blue); }
+        .btn-edit:hover { background: var(--neon-blue); color: black; box-shadow: 0 0 10px var(--neon-blue); }
+        
+        .btn-save { background: rgba(10, 255, 104, 0.2); border: 1px solid var(--success); color: var(--success); } 
+        .btn-save:hover { background: var(--success); color: black; box-shadow: 0 0 10px var(--success); }
+
+        .btn-cancel { background: rgba(255, 71, 87, 0.2); border: 1px solid var(--danger); color: var(--danger); } 
+        .btn-cancel:hover { background: var(--danger); color: white; box-shadow: 0 0 10px var(--danger); }
+
+        /* Status Toggles */
+        .status-label { font-weight: 600; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-family: 'Orbitron'; letter-spacing: 1px; }
+        .status-label.active { background: rgba(10, 255, 104, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .status-label.frozen { background: rgba(255, 71, 87, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+        
+        /* Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 40px; height: 20px; vertical-align: middle; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #555; transition: .4s; border-radius: 20px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--success); box-shadow: 0 0 10px var(--success); }
+        input:checked + .slider:before { transform: translateX(20px); }
+        
+        /* Red Slider for Withdraw Freeze */
+        .slider-red { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #555; transition: .4s; border-radius: 20px; }
+        .slider-red:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-red { background-color: var(--danger); box-shadow: 0 0 10px var(--danger); }
+        input:checked + .slider-red:before { transform: translateX(20px); }
+
+
+        /* Utility */
+        .hidden-mode { display: none !important; }
+        
+        /* --- STYLISH TOAST NOTIFICATIONS --- */
+        #toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 3000;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            min-width: 280px; padding: 15px 20px; border-radius: 10px;
+            background: rgba(15, 15, 30, 0.95);
+            color: white; font-family: 'Rajdhani', sans-serif;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            display: flex; align-items: center; gap: 15px;
+            animation: slideInToast 0.4s ease forwards;
+            border-left: 4px solid;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toast.success { border-left-color: var(--success); box-shadow: 0 0 15px rgba(10, 255, 104, 0.2); }
+        .toast.error { border-left-color: var(--danger); box-shadow: 0 0 15px rgba(255, 71, 87, 0.2); }
+        
+        .toast i { font-size: 20px; }
+        .toast.success i { color: var(--success); }
+        .toast.error i { color: var(--danger); }
+
+        .toast-content strong { display: block; font-family: 'Orbitron'; font-size: 13px; margin-bottom: 2px; }
+        
+        @keyframes slideInToast {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOutToast {
+            to { opacity: 0; transform: translateX(20px); }
+        }
+
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+    <div id="toast-container"></div>
+
+    <div class="container">
+        <a href="admin_home.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> </a>
+        <div class="header">USER ACCOUNTS MANAGEMENT</div>
+
+        <div class="table-container">
+            <div class="section-title"><i class="fa-solid fa-user-gear"></i> User Database</div>
+            
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="userSearchInput" placeholder="Search by Email or UID..." onkeyup="loadUsers(this.value)">
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>User Info</th>
+                        <th>UID</th>
+                        <th>Balance</th>
+                        <th>Profit</th>
+                        <th>Plan</th>
+                        <th>Acc. Status</th>
+                        <th>W. Freeze</th> <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    </tbody>
+            </table>
+        </div>
+        
+    </div>
+
+    <script>
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolCount = 30; 
+        function createSymbol(isInitial = false) {
+            const container = document.getElementById('symbolContainer');
+            if (!container) return; 
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else { span.style.animationDelay = '0s'; }
+            container.appendChild(span);
+            setTimeout(() => { span.remove(); }, duration * 1000);
+        }
+
+        (function() {
+            if (!sessionStorage.getItem('isAdminLoggedIn')) { 
+                window.location.href = 'admin_login.html'; 
+            }
+        })();
+
+        let ALL_USERS_DATA = JSON.parse(localStorage.getItem('users') || '[]');
+        
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const iconClass = type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation';
+            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><div class="toast-content"><strong>${title}</strong><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'fadeOutToast 0.5s forwards';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        function loadUsers(searchTerm = '') {
+            ALL_USERS_DATA = JSON.parse(localStorage.getItem('users') || '[]');
+            const userArray = ALL_USERS_DATA; 
+            const tbody = document.getElementById('userTableBody');
+            
+            const filterTerm = searchTerm.toLowerCase().trim();
+            const filteredUsers = userArray.filter(userData => {
+                if (filterTerm === '') return true;
+                const name = (userData.fullName || '').toLowerCase();
+                const email = (userData.email || '').toLowerCase();
+                const uid = (userData.uid || '').toLowerCase();
+                return name.includes(filterTerm) || email.includes(filterTerm) || uid.includes(filterTerm);
+            });
+            
+            let tableHTML = '';
+            if (filteredUsers.length > 0) {
+                filteredUsers.forEach(userData => {
+                    const userBalance = parseFloat(userData.balance || 0);
+                    const userProfit = parseFloat(userData.profit || 0);
+                    
+                    const frozenClass = userData.status === "Frozen" ? 'frozen' : 'active';
+                    const statusText = userData.status === "Frozen" ? 'Frozen' : 'Active';
+                    const isChecked = userData.status === "Active" ? 'checked' : '';
+                    
+                    // Withdraw Freeze Status Check
+                    const isWithdrawFrozen = userData.withdrawFrozen === true;
+                    const withdrawFrozenText = isWithdrawFrozen ? "Locked" : "Open";
+                    const isWithdrawChecked = isWithdrawFrozen ? 'checked' : '';
+                    const withdrawClass = isWithdrawFrozen ? 'frozen' : 'active';
+
+                    tableHTML += `
+                        <tr data-email="${userData.email}">
+                            <td><strong>${userData.fullName}</strong><br><small style="color:#aaa; font-size:11px">${userData.email}</small></td>
+                            <td><span style="font-family:monospace; color:var(--neon-blue);">${userData.uid}</span></td>
+                            
+                            <td><span class="view-mode" style="color:var(--success); font-weight:bold;">$${userBalance.toFixed(2)}</span><input type="number" class="edit-input edit-mode hidden-mode" id="editBalance-${userData.email}" value="${userBalance}"></td>
+                            <td><span class="view-mode" style="color:var(--neon-blue); font-weight:bold;">$${userProfit.toFixed(2)}</span><input type="number" class="edit-input edit-mode hidden-mode" id="editProfit-${userData.email}" value="${userProfit}"></td>
+                            
+                            <td><span class="view-mode" style="color:var(--neon-pink); font-family:'Orbitron'; font-size:12px;">${userData.vipLevel}</span><select class="edit-input edit-mode hidden-mode" id="editVip-${userData.email}">
+                                ${['Level 0', 'VIP 1', 'VIP 2', 'VIP 3', 'VIP 4'].map(level => 
+                                    `<option value="${level}" ${userData.vipLevel === level ? 'selected' : ''}>${level}</option>`
+                                ).join('')}
+                            </select></td>
+                            
+                            <td><span class="status-label view-mode ${frozenClass}">${statusText}</span>
+                                <label class="switch edit-mode hidden-mode">
+                                    <input type="checkbox" id="accountStatusToggle-${userData.email}" ${isChecked}>
+                                    <span class="slider"></span>
+                                </label>
+                            </td>
+
+                            <td><span class="status-label view-mode ${withdrawClass}">${withdrawFrozenText}</span>
+                                <label class="switch edit-mode hidden-mode">
+                                    <input type="checkbox" id="withdrawFreezeToggle-${userData.email}" ${isWithdrawChecked}>
+                                    <span class="slider-red"></span>
+                                </label>
+                            </td>
+                            
+                            <td>
+                                <button class="action-btn btn-edit view-mode" onclick="toggleEdit(this, '${userData.email}')"><i class="fa-solid fa-pen"></i></button>
+                                <button class="action-btn btn-save edit-mode hidden-mode" onclick="saveUser('${userData.email}')"><i class="fa-solid fa-check"></i></button>
+                                <button class="action-btn btn-cancel edit-mode hidden-mode" onclick="loadUsers()"><i class="fa-solid fa-xmark"></i></button>
+                            </td>
+                        </tr>`;
+                });
+                tbody.innerHTML = tableHTML;
+            } else {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--neon-blue); font-family:'Orbitron';">No matching user found.</td></tr>`;
+            }
+        }
+
+        function toggleEdit(btn, email) { 
+            const row = btn.closest('tr');
+            row.querySelectorAll('.view-mode').forEach(e => e.classList.add('hidden-mode'));
+            row.querySelectorAll('.edit-mode').forEach(e => e.classList.remove('hidden-mode'));
+            
+            const selectEl = document.getElementById(`editVip-${email}`);
+            const userData = ALL_USERS_DATA.find(u => u.email === email);
+            if (selectEl && userData) selectEl.value = userData.vipLevel || 'Level 0';
+        }
+
+        function saveUser(email) {
+            let userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = userArray.findIndex(u => u.email === email);
+            if (userIndex !== -1) {
+                const editBalance = document.getElementById(`editBalance-${email}`).value;
+                const editProfit = document.getElementById(`editProfit-${email}`).value;
+                const editVip = document.getElementById(`editVip-${email}`).value;
+                const statusToggle = document.getElementById(`accountStatusToggle-${email}`).checked;
+                const withdrawFreezeToggle = document.getElementById(`withdrawFreezeToggle-${email}`).checked;
+                
+                const currentUser = userArray[userIndex];
+                const oldVip = currentUser.vipLevel;
+
+                // --- 1. BASELINE LOGIC (When Freezing) ---
+                if (withdrawFreezeToggle && !currentUser.withdrawFrozen) {
+                    const currentVipCount = userArray.filter(u => u.referrerUid === currentUser.uid && u.vipLevel !== 'Level 0' && u.vipLevel !== undefined).length;
+                    userArray[userIndex].freezeBaseline = currentVipCount;
+                }
+                
+                // If Unfreezing manually, clear baseline
+                if (!withdrawFreezeToggle) {
+                    delete userArray[userIndex].freezeBaseline;
+                }
+
+                // Update Values
+                userArray[userIndex].balance = parseFloat(editBalance).toFixed(2);
+                userArray[userIndex].profit = parseFloat(editProfit).toFixed(2);
+                userArray[userIndex].vipLevel = editVip;
+                userArray[userIndex].status = statusToggle ? 'Active' : 'Frozen'; 
+                userArray[userIndex].withdrawFrozen = withdrawFreezeToggle;
+
+                // --- 2. REFERRER CHECK (If VIP Changed Manually) ---
+                if (oldVip !== editVip) {
+                    const referrerUid = userArray[userIndex].referrerUid;
+                    if (referrerUid) {
+                        const refIndex = userArray.findIndex(u => u.uid === referrerUid);
+                        if (refIndex !== -1) {
+                            const referrer = userArray[refIndex];
+                            
+                            if (referrer.withdrawFrozen === true) {
+                                // Scan referrer's team
+                                const vipCount = userArray.filter(u => u.referrerUid === referrerUid && u.vipLevel !== 'Level 0' && u.vipLevel !== undefined).length;
+                                const baseline = referrer.freezeBaseline || 0;
+                                const required = baseline + 2;
+
+                                if (vipCount >= required) {
+                                    userArray[refIndex].withdrawFrozen = false;
+                                    delete userArray[refIndex].freezeBaseline;
+                                    showToast("System", "Upline Auto-Unfrozen!");
+                                }
+                            }
+                        }
+                    }
+                }
+
+                localStorage.setItem('users', JSON.stringify(userArray));
+                ALL_USERS_DATA = userArray; 
+                showToast("Updated", `User settings updated!`);
+                loadUsers(); 
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const container = document.getElementById('symbolContainer');
+            if (container) {
+                 for(let i=0; i<symbolCount; i++) createSymbol(true); 
+                 setInterval(() => { createSymbol(false); }, 500); 
+            }
+            loadUsers();
+        });
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - BNB Extra</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+            --danger: #ff4757;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+            padding-bottom: 50px; color: white; overflow-x: hidden;
+        }
+
+        /* Security CSS */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in; }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.3; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall { from { transform: translateY(-10vh); } to { transform: translateY(110vh); } }
+
+        .container { width: 100%; max-width: 400px; margin: 20px; padding: 20px; z-index: 10; }
+        
+        /* HEADER */
+        .profile-header { 
+            background: rgba(15, 15, 30, 0.8); backdrop-filter: blur(15px); 
+            border-radius: 20px; padding: 30px 20px; text-align: center; 
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1); 
+            border: 1px solid var(--neon-blue); margin-bottom: 25px; 
+        }
+        .img-box { position: relative; width: 100px; height: 100px; margin: 0 auto 15px; }
+        #main-profile-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue); }
+        .edit-icon { position: absolute; bottom: 5px; right: 5px; background: var(--neon-pink); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #050510; cursor: pointer; font-size: 14px; text-decoration: none; z-index: 5; box-shadow: 0 0 10px var(--neon-pink); }
+        .user-name { font-size: 22px; font-weight: bold; margin: 0; text-transform: capitalize; font-family: 'Orbitron'; letter-spacing: 1px; color: white; text-shadow: 0 0 10px var(--neon-blue); }
+        .vip-badge { background: linear-gradient(45deg, var(--neon-blue), var(--neon-pink)); padding: 3px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; color: white; display: inline-block; margin: 10px 0; font-family: 'Orbitron'; box-shadow: 0 0 10px rgba(188, 19, 254, 0.5); }
+        .uid-text { font-size: 14px; opacity: 0.8; letter-spacing: 1px; color: #aaa; }
+        .back-btn { position: absolute; top: 20px; left: 20px; color: var(--neon-blue); font-size: 20px; text-decoration: none; z-index: 100; filter: drop-shadow(0 0 5px var(--neon-blue)); }
+        
+        /* MENU LIST STYLES */
+        .stats-container { background: rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(5px); margin-bottom: 20px; }
+        a.stat-item, div.stat-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); text-decoration: none; color: white; transition: background 0.3s; cursor: pointer; }
+        a.stat-item:hover, div.stat-item:hover { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+        .stat-item:last-child { border-bottom: none; }
+        .stat-left { display: flex; align-items: center; gap: 15px; }
+        .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 0 10px rgba(0,0,0,0.3); }
+        .stat-label { font-weight: 600; color: #ddd; font-size: 15px; }
+        .stat-value { font-weight: bold; color: var(--neon-green); font-size: 16px; font-family: 'Orbitron'; text-shadow: 0 0 5px var(--neon-green); }
+        
+        /* Icons */
+        .icon-user-pen { color: #ff9d00; background: rgba(255, 157, 0, 0.1); border: 1px solid #ff9d00; }
+        .icon-deposit-new { color: var(--neon-green); background: rgba(10, 255, 104, 0.1); border: 1px solid var(--neon-green); }
+        .icon-withdraw-new { color: #ff4757; background: rgba(255, 71, 87, 0.1); border: 1px solid #ff4757; }
+        .icon-balance { color: var(--neon-blue); background: rgba(0, 243, 255, 0.1); border: 1px solid var(--neon-blue); }
+        .icon-profit { color: var(--neon-pink); background: rgba(188, 19, 254, 0.1); border: 1px solid var(--neon-pink); }
+        .icon-wallet { color: #9b59b6; background: rgba(155, 89, 182, 0.1); border: 1px solid #9b59b6; }
+        .icon-history { color: #3498db; background: rgba(52, 152, 219, 0.1); border: 1px solid #3498db; }
+
+        /* --- DELETE MODAL STYLES (COMMON FOR BOTH MODALS) --- */
+        .modal-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.95); z-index: 2000; align-items: center; justify-content: center; 
+            backdrop-filter: blur(10px);
+        }
+        .modal-box { 
+            background: rgba(15, 15, 30, 0.95); width: 90%; max-width: 350px; 
+            border-radius: 15px; border: 1px solid var(--danger); padding: 25px; 
+            text-align: center; box-shadow: 0 0 30px rgba(255, 71, 87, 0.3);
+            animation: shakeModal 0.4s ease;
+        }
+        @keyframes shakeModal {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        .modal-box h3 { color: var(--danger); font-family: 'Orbitron'; font-size: 20px; margin-bottom: 10px; }
+        .modal-box p { color: #ccc; font-size: 13px; margin-bottom: 20px; line-height: 1.5; }
+        .modal-box input { 
+            width: 100%; padding: 12px; background: rgba(0,0,0,0.5); border: 1px solid #555; 
+            color: white; border-radius: 8px; margin-bottom: 15px; font-family: 'Rajdhani';
+        }
+        .modal-btn-group { display: flex; gap: 10px; }
+        .btn-modal { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { background: rgba(255,255,255,0.1); color: white; border: 1px solid #555; }
+        .btn-confirm { background: var(--danger); color: white; box-shadow: 0 0 15px rgba(255, 71, 87, 0.4); }
+
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <script>
+        // --- MANDATORY LOGIN CHECK ---
+        (function() {
+            const userData = sessionStorage.getItem('registeredUser');
+            if (!userData || userData === 'null' || userData === 'undefined' || userData === '{}' || userData === '') {
+                document.body.style.display = 'none'; 
+                window.location.href = 'login.html';
+                return;
+            }
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        })();
+    </script>
+
+    <a href="me.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+
+    <div class="container">
+        <div class="profile-header">
+            <div class="img-box">
+                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile" id="main-profile-img">
+                <a href="personal_edit.html" class="edit-icon"><i class="fa-solid fa-pen"></i></a>
+            </div>
+            
+            <h2 class="user-name" id="profileNameDisplay">Guest User</h2>
+            <div class="vip-badge" id="vipLevelDisplay">Level 0</div>
+            <div class="uid-text" id="profileUidDisplay">UID: 0000000</div>
+        </div>
+
+        <div class="stats-container">
+            <a href="personal_edit.html" class="stat-item">
+                <div class="stat-left"><div class="stat-icon icon-user-pen"><i class="fa-solid fa-user-pen"></i></div><span class="stat-label">Personal Information</span></div>
+                <i class="fa-solid fa-chevron-right" style="color: #555;"></i>
+            </a>
+            <a href="plans.html" class="stat-item">
+                <div class="stat-left"><div class="stat-icon icon-deposit-new"><i class="fa-solid fa-wallet"></i></div><span class="stat-label">Deposit Funds</span></div>
+                <i class="fa-solid fa-chevron-right" style="color: var(--neon-green);"></i>
+            </a>
+            <a href="withdraw.html" class="stat-item">
+                <div class="stat-left"><div class="stat-icon icon-withdraw-new"><i class="fa-solid fa-money-bill-transfer"></i></div><span class="stat-label">Withdraw Profit</span></div>
+                <i class="fa-solid fa-chevron-right" style="color: #ff4757;"></i>
+            </a>
+            <div class="stat-item">
+                <div class="stat-left"><div class="stat-icon icon-balance"><i class="fa-solid fa-sack-dollar"></i></div><span class="stat-label">Available Balance</span></div>
+                <span class="stat-value">$<span id="userBalance">0.00</span></span>
+            </div>
+            <div class="stat-item">
+                <div class="stat-left"><div class="stat-icon icon-profit"><i class="fa-solid fa-chart-line"></i></div><span class="stat-label">Withdrawable Profit</span></div>
+                <span class="stat-value profit-color">$<span id="userProfit">0.00</span></span>
+            </div>
+            <a href="wallet.html" class="stat-item">
+                <div class="stat-left"><div class="stat-icon icon-wallet"><i class="fa-solid fa-wallet"></i></div><span class="stat-label">Wallet Address</span></div>
+                <i class="fa-solid fa-chevron-right" style="color: #555;"></i>
+            </a>
+            <a href="finance_history.html" class="stat-item">
+                <div class="stat-left"><div class="stat-icon icon-history"><i class="fa-solid fa-clock-rotate-left"></i></div><span class="stat-label">Finance History</span></div>
+                <i class="fa-solid fa-chevron-right" style="color: #555;"></i>
+            </a>
+        </div>
+
+        <div class="stats-container" style="border: 1px solid var(--danger); box-shadow: 0 0 10px rgba(255, 71, 87, 0.2);">
+            <div class="stat-item" onclick="openDeleteModal()" style="border: none;">
+                <div class="stat-left">
+                    <div class="stat-icon" style="background: rgba(255, 71, 87, 0.15); border: 1px solid var(--danger); color: var(--danger);">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </div>
+                    <span class="stat-label" style="color: var(--danger);">Delete Profile</span>
+                </div>
+                <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-box">
+            <i class="fa-solid fa-shield-halved" style="font-size: 40px; color: var(--neon-blue); margin-bottom: 10px;"></i>
+            <h3 style="color:var(--neon-blue);">SECURITY CHECK</h3>
+            <p>Please enter your login password to proceed with account deletion.</p>
+            
+            <input type="password" id="deletePass" placeholder="Enter Login Password">
+            <p id="deleteError" style="color: var(--danger); font-size: 12px; display: none; margin-bottom: 10px;"></p>
+
+            <div class="modal-btn-group">
+                <button class="btn-modal btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn-modal btn-confirm" style="background: var(--neon-blue);" onclick="checkPasswordAndProceed()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="finalConfirmModal">
+        <div class="modal-box">
+            <i class="fa-solid fa-skull-crossbones" style="font-size: 40px; color: var(--danger); margin-bottom: 10px;"></i>
+            <h3>FINAL WARNING</h3>
+            <p style="font-size:14px; color:#ffcccc;">
+                <b>Are you absolutely sure?</b><br><br>
+                This action will permanently delete your account, balance, and all data. This cannot be undone.
+            </p>
+            
+            <div class="modal-btn-group">
+                <button class="btn-modal btn-cancel" onclick="closeFinalModal()">No, Keep Account</button>
+                <button class="btn-modal btn-confirm" onclick="performFinalDelete()">YES, DELETE IT</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            const storedUserArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userData = storedUserArray.find(u => u.email === sessionData.email) || sessionData;
+            
+            if (userData.email) {
+                document.getElementById('profileNameDisplay').textContent = userData.fullName || "User";
+                document.getElementById('profileUidDisplay').textContent = "UID: " + userData.uid;
+                document.getElementById('vipLevelDisplay').textContent = userData.vipLevel || "Level 0";
+                document.getElementById('userBalance').textContent = parseFloat(userData.balance || 0).toFixed(2);
+                document.getElementById('userProfit').textContent = parseFloat(userData.profit || 0).toFixed(2);
+                if (userData.profilePic && userData.profilePic.startsWith('data:image')) {
+                    document.getElementById('main-profile-img').src = userData.profilePic;
+                }
+            }
+        });
+
+        // --- DELETE PROFILE LOGIC ---
+        function openDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'flex';
+            document.getElementById('deletePass').value = '';
+            document.getElementById('deleteError').style.display = 'none';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        // STEP 1: VERIFY PASSWORD
+        function checkPasswordAndProceed() {
+            const inputPass = document.getElementById('deletePass').value;
+            const errorEl = document.getElementById('deleteError');
+            
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            let storedUserArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = storedUserArray.findIndex(u => u.email === sessionData.email);
+            
+            if (userIndex === -1) {
+                errorEl.innerText = "User data not found.";
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            const currentUser = storedUserArray[userIndex];
+
+            if (inputPass !== currentUser.password) {
+                errorEl.innerText = "Incorrect Password.";
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            // Password is correct, close first modal and show second
+            closeDeleteModal();
+            document.getElementById('finalConfirmModal').style.display = 'flex';
+        }
+
+        function closeFinalModal() {
+            document.getElementById('finalConfirmModal').style.display = 'none';
+        }
+
+        // STEP 2: ACTUAL DELETION
+        function performFinalDelete() {
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            let storedUserArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = storedUserArray.findIndex(u => u.email === sessionData.email);
+
+            if (userIndex !== -1) {
+                // Delete
+                storedUserArray.splice(userIndex, 1);
+                localStorage.setItem('users', JSON.stringify(storedUserArray));
+                
+                sessionStorage.removeItem('registeredUser');
+                sessionStorage.removeItem('isLoggedIn');
+                
+                window.location.href = 'signup.html';
+            }
+        }
+
+
+        // --- MATRIX ANIMATION ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        const symbolCount = 35; 
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else { span.style.animationDelay = '0s'; }
+            symbolContainer.appendChild(span);
+            setTimeout(() => { span.remove(); }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) { createSymbol(true); }
+        setInterval(() => { createSymbol(false); }, 500); 
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BNB EXTRA - The Future of Earning</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image like terms.html */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.92), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* --- FALLING SYMBOLS ANIMATION (Matrix Style) --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1; overflow: hidden;
+        }
+        
+        .symbol {
+            position: absolute; 
+            color: var(--neon-green); 
+            font-family: 'Orbitron', monospace;
+            opacity: 0.3; 
+            font-size: 14px;
+            user-select: none;
+            text-shadow: 0 0 5px var(--neon-green);
+            animation: fall linear forwards; 
+        }
+
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%;
+            position: fixed; top: 0; width: 100%;
+            background: rgba(5, 5, 16, 0.9); backdrop-filter: blur(10px);
+            z-index: 1000; border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+        }
+
+        .logo-container {
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .logo-img {
+            width: 45px; height: auto;
+            filter: drop-shadow(0 0 5px var(--neon-blue));
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px; font-weight: 700;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            letter-spacing: 2px;
+        }
+
+        .nav-buttons { display: flex; gap: 15px; }
+
+        .btn {
+            padding: 8px 20px; border-radius: 5px; font-weight: bold;
+            text-decoration: none; text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif; font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .btn-login {
+            border: 2px solid var(--neon-blue); color: var(--neon-blue);
+            background: transparent;
+        }
+        .btn-login:hover { background: var(--neon-blue); color: black; box-shadow: 0 0 20px var(--neon-blue); }
+
+        .btn-signup {
+            background: var(--neon-pink); color: white; border: 2px solid var(--neon-pink);
+        }
+        .btn-signup:hover { background: transparent; color: var(--neon-pink); box-shadow: 0 0 20px var(--neon-pink); }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 90vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif; font-size: 3.5rem;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 10px; animation: glowText 2s infinite alternate;
+        }
+
+        .hero p { font-size: 1.2rem; color: #ccc; margin-bottom: 30px; max-width: 600px; letter-spacing: 1px; }
+
+        .hero-btn {
+            padding: 15px 40px; background: linear-gradient(45deg, var(--neon-blue), var(--neon-pink));
+            color: white; font-size: 18px; border: none; border-radius: 50px;
+            text-decoration: none; font-weight: bold;
+            box-shadow: 0 0 30px rgba(188, 19, 254, 0.5);
+            transition: 0.3s; animation: float 3s ease-in-out infinite;
+        }
+        .hero-btn:hover { transform: scale(1.1); box-shadow: 0 0 50px rgba(0, 243, 255, 0.8); }
+
+        @keyframes glowText { from { text-shadow: 0 0 10px rgba(0,243,255,0.5); } to { text-shadow: 0 0 20px rgba(188,19,254,0.8); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* --- PLANS SECTION --- */
+        .plans-section { padding: 60px 20px; text-align: center; }
+        .section-title { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; margin-bottom: 50px; color: white; text-shadow: 0 0 15px var(--neon-green); }
+
+        .plans-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px; max-width: 1200px; margin: 0 auto;
+        }
+
+        .plan-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px; padding: 30px 20px;
+            position: relative; overflow: hidden; transition: 0.4s;
+            backdrop-filter: blur(10px);
+        }
+
+        .plan-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .plan-card:hover { transform: translateY(-10px); border-color: var(--neon-blue); box-shadow: 0 0 30px rgba(0, 243, 255, 0.2); }
+        .plan-card:nth-child(2)::before { background: var(--neon-green); }
+        .plan-card:nth-child(2):hover { border-color: var(--neon-green); box-shadow: 0 0 30px rgba(10, 255, 104, 0.2); }
+        .plan-card:nth-child(3)::before { background: #ffeb3b; }
+        .plan-card:nth-child(3):hover { border-color: #ffeb3b; box-shadow: 0 0 30px rgba(255, 235, 59, 0.2); }
+        .plan-card:nth-child(4)::before { background: var(--neon-pink); }
+        .plan-card:nth-child(4):hover { border-color: var(--neon-pink); box-shadow: 0 0 30px rgba(188, 19, 254, 0.2); }
+
+        .plan-icon { font-size: 40px; margin-bottom: 15px; color: white; }
+        .plan-name { font-size: 22px; font-weight: bold; margin-bottom: 5px; font-family: 'Orbitron'; }
+        .plan-cost { font-size: 32px; font-weight: 800; color: white; margin-bottom: 5px; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .plan-profit { color: #ccc; font-size: 14px; margin-bottom: 15px; }
+        
+        .plan-features { list-style: none; margin-bottom: 20px; text-align: left; padding-left: 10px; }
+        .plan-features li { margin-bottom: 8px; font-size: 14px; color: #ddd; }
+        .plan-features i { margin-right: 8px; color: var(--neon-green); }
+
+        .plan-btn {
+            display: inline-block; padding: 10px 25px;
+            border: 1px solid white; color: white; text-decoration: none;
+            border-radius: 30px; transition: 0.3s; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .plan-card:hover .plan-btn { background: white; color: black; box-shadow: 0 0 15px white; }
+
+        /* --- REFERRAL MAP SECTION --- */
+        .referral-section { padding: 60px 20px; background: rgba(0,0,0,0.2); text-align: center; }
+        
+        .map-container {
+            display: flex; flex-direction: column; align-items: center;
+            max-width: 800px; margin: 0 auto; position: relative;
+        }
+
+        .map-node {
+            background: rgba(0,0,0,0.6); padding: 15px 30px;
+            border: 2px solid var(--neon-blue); border-radius: 10px;
+            color: var(--neon-blue); font-weight: bold; font-family: 'Orbitron';
+            box-shadow: 0 0 15px var(--neon-blue);
+            position: relative; margin-bottom: 40px; z-index: 2;
+            width: 200px;
+        }
+
+        .map-node.you { border-color: var(--neon-pink); color: var(--neon-pink); box-shadow: 0 0 20px var(--neon-pink); }
+        
+        /* Connector Line */
+        .map-line {
+            position: absolute; width: 2px; height: 40px;
+            background: linear-gradient(var(--neon-pink), var(--neon-blue));
+            top: 50px; left: 50%; transform: translateX(-50%);
+            box-shadow: 0 0 10px white;
+        }
+
+        .level-container {
+            display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .level-box {
+            background: rgba(0,0,0,0.5); border: 1px solid var(--neon-green);
+            padding: 15px; border-radius: 10px; min-width: 150px;
+            box-shadow: 0 0 10px rgba(10, 255, 104, 0.3);
+            text-align: center; flex: 1; max-width: 300px;
+        }
+        
+        .level-title { color: var(--neon-green); font-weight: bold; margin-bottom: 5px; font-size: 16px; }
+        .level-bonus { color: white; font-size: 20px; font-weight: 800; text-shadow: 0 0 5px white; }
+        .level-desc { font-size: 12px; color: #aaa; margin-top: 5px; }
+
+        /* --- FEATURES --- */
+        .features-section { padding: 60px 20px; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+        .feature-box { text-align: center; padding: 20px; }
+        .feature-icon { font-size: 40px; color: var(--neon-blue); margin-bottom: 15px; }
+        .feature-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; color: white; }
+        .feature-desc { color: #aaa; font-size: 14px; }
+
+        /* --- FOOTER --- */
+        footer { padding: 40px 20px; text-align: center; background: black; color: #555; border-top: 1px solid #222; font-size: 13px; }
+        
+        .legal-text { 
+            margin-top: 20px; font-size: 14px; color: #999; 
+            border-top: 1px solid #333; padding-top: 20px; display: inline-block;
+        }
+
+        /* --- TERMS BUTTON STYLE (Text Link) --- */
+        .term-link { 
+            color: var(--neon-pink); 
+            text-decoration: none; 
+            font-weight: bold; 
+            position: relative;
+            transition: 0.3s ease;
+            margin-left: 5px;
+            cursor: pointer;
+        }
+        
+        .term-link::after {
+            content: ''; position: absolute; width: 100%; height: 1px;
+            bottom: -2px; left: 0; background-color: var(--neon-pink);
+            transform: scaleX(0); transform-origin: bottom right;
+            transition: transform 0.25s ease-out;
+        }
+        
+        .term-link:hover { text-shadow: 0 0 10px var(--neon-pink); color: #fff; }
+        .term-link:hover::after { transform: scaleX(1); transform-origin: bottom left; }
+
+        /* --- ANIMATION CLASS --- */
+        .hidden { opacity: 0; transform: translateY(50px); transition: all 0.8s ease-out; }
+        .show { opacity: 1; transform: translateY(0); }
+
+        @media(max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .map-line { height: 30px; top: 45px; }
+            .level-container { flex-direction: column; align-items: center; }
+            .level-box { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <nav class="navbar">
+        <div class="logo-container">
+            <img src="https://i.ibb.co/zVHjbh3z/Picsart-25-12-08-16-11-02-646.png" alt="Logo" class="logo-img">
+            <div class="logo-text">BNB EXTRA</div>
+        </div>
+        <div class="nav-buttons">
+            <a href="login.html" class="btn btn-login">Sign In</a>
+            <a href="signup.html" class="btn btn-signup">Sign Up</a>
+        </div>
+    </nav>
+
+    <section class="hero hidden">
+        <h1>FUTURE OF EARNING</h1>
+        <p>Unlock daily profits with automated AI tasks. Join the next generation of digital asset growth.</p>
+        <a href="signup.html" class="hero-btn">START NOW</a>
+    </section>
+
+    <section class="plans-section">
+        <h2 class="section-title hidden">CHOOSE YOUR POWER</h2>
+        <div class="plans-grid">
+            
+            <div class="plan-card hidden">
+                <div class="plan-icon"><i class="fa-solid fa-rocket"></i></div>
+                <div class="plan-name">VIP 1</div>
+                <div class="plan-cost">$5.00</div>
+                <div class="plan-profit">Daily Profit: $0.50</div>
+                <ul class="plan-features">
+                    <li><i class="fa-solid fa-check"></i> 2 Daily Tasks</li>
+                    <li><i class="fa-solid fa-check"></i> 10% Daily ROI</li>
+                    <li><i class="fa-solid fa-check"></i> 24/7 Support</li>
+                </ul>
+                <a href="signup.html" class="plan-btn">Activate</a>
+            </div>
+
+            <div class="plan-card hidden">
+                <div class="plan-icon"><i class="fa-solid fa-layer-group"></i></div>
+                <div class="plan-name">VIP 2</div>
+                <div class="plan-cost">$10.00</div>
+                <div class="plan-profit">Daily Profit: $1.20</div>
+                <ul class="plan-features">
+                    <li><i class="fa-solid fa-check"></i> 3 Daily Tasks</li>
+                    <li><i class="fa-solid fa-check"></i> 12% Daily ROI</li>
+                    <li><i class="fa-solid fa-check"></i> Faster Processing</li>
+                </ul>
+                <a href="signup.html" class="plan-btn">Activate</a>
+            </div>
+
+            <div class="plan-card hidden">
+                <div class="plan-icon"><i class="fa-solid fa-crown"></i></div>
+                <div class="plan-name">VIP 3</div>
+                <div class="plan-cost">$25.00</div>
+                <div class="plan-profit">Daily Profit: $4.00</div>
+                <ul class="plan-features">
+                    <li><i class="fa-solid fa-check"></i> 4 Daily Tasks</li>
+                    <li><i class="fa-solid fa-check"></i> 16% Daily ROI</li>
+                    <li><i class="fa-solid fa-check"></i> Priority Support</li>
+                </ul>
+                <a href="signup.html" class="plan-btn">Activate</a>
+            </div>
+
+            <div class="plan-card hidden">
+                <div class="plan-icon"><i class="fa-solid fa-gem"></i></div>
+                <div class="plan-name">VIP 4</div>
+                <div class="plan-cost">$50.00</div>
+                <div class="plan-profit">Daily Profit: $10.00</div>
+                <ul class="plan-features">
+                    <li><i class="fa-solid fa-check"></i> 5 Daily Tasks</li>
+                    <li><i class="fa-solid fa-check"></i> 20% Daily ROI</li>
+                    <li><i class="fa-solid fa-check"></i> Instant Withdrawals</li>
+                </ul>
+                <a href="signup.html" class="plan-btn">Activate</a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="referral-section hidden">
+        <h2 class="section-title">REFERRAL NETWORK</h2>
+        <div class="map-container">
+            <div class="map-node you">YOU</div>
+            <div class="map-line"></div>
+            
+            <div class="level-container">
+                <div class="level-box">
+                    <div class="level-title">LEVEL 1 (Direct)</div>
+                    <div class="level-bonus">$2.00</div>
+                    <div class="level-desc">Flat bonus for every VIP member you invite directly.</div>
+                </div>
+            </div>
+            
+            <p style="margin-top: 30px; color: #ccc; font-size: 14px;">
+                <i class="fa-solid fa-circle-info" style="color:var(--neon-blue)"></i> 
+                Commission is credited instantly to your Team Wallet.
+            </p>
+        </div>
+    </section>
+
+    <section class="features-section hidden">
+        <div class="features-grid">
+            <div class="feature-box">
+                <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="feature-title">Secure Platform</div>
+                <div class="feature-desc">Advanced encryption ensuring your data and funds are always safe.</div>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+                <div class="feature-title">Fast Withdrawals</div>
+                <div class="feature-desc">Get your earnings directly to your wallet with speed and reliability.</div>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon"><i class="fa-solid fa-headset"></i></div>
+                <div class="feature-title">24/7 Support</div>
+                <div class="feature-desc">Our team is always online to help you with any questions.</div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="logo-container" style="justify-content: center; margin-bottom: 10px;">
+            <img src="https://i.ibb.co/zVHjbh3z/Picsart-25-12-08-16-11-02-646.png" alt="Logo" style="width:30px;">
+            <span style="font-family:'Orbitron'; font-size:18px;">BNB EXTRA</span>
+        </div>
+        &copy; 2018-2025 BNB EXTRA. All rights reserved <br> 
+        
+        <div class="legal-text">
+            * By joining, you agree to our 
+            <a href="terms.html" class="term-link">Terms & Conditions</a>
+        </div>
+    </footer>
+
+    <script>
+        // --- SCROLL ANIMATION ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                }
+            });
+        });
+        document.querySelectorAll('.hidden').forEach((el) => observer.observe(el));
+
+        // --- MATRIX SYMBOL ANIMATION (INSTANT START) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const container = document.getElementById('symbolContainer');
+        const symbolCount = 35; // Number of falling streams
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            // Random Horizontal Position
+            span.style.left = Math.random() * 100 + 'vw';
+            
+            // Random Animation Duration (Slow Motion effect)
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            
+            // Random Font Size
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            // --- INSTANT START MAGIC ---
+            // If isInitial is true, set a negative animation-delay.
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1; // e.g. -5s
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            container.appendChild(span);
+
+            // Cleanup after animation ends
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        // 1. Create Initial Batch (Instantly fills screen)
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        // 2. Continue generating new symbols
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+
+    </script>
+</body>
+</html>

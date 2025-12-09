@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bind Wallet - BNB EXTRA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg'); 
+            background-size: cover; background-position: center; background-attachment: fixed; 
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center; 
+            color: white; overflow-x: hidden;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.3; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* Security CSS */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in; }
+
+        .back-btn { 
+            position: absolute; top: 20px; left: 20px; color: var(--neon-blue); font-size: 22px; 
+            z-index: 10; cursor: pointer; text-decoration: none; filter: drop-shadow(0 0 5px var(--neon-blue));
+        }
+
+        .selection-container {
+            padding: 20px; display: flex; flex-direction: column; align-items: center;
+            justify-content: flex-start; min-height: 100vh; width: 100%; z-index: 5; position: relative;
+        }
+
+        .page-title { 
+            color: white; font-size: 24px; margin-bottom: 20px; font-weight: bold;
+            text-shadow: 0 0 10px var(--neon-blue); margin-top: 40px; font-family: 'Orbitron';
+        }
+        
+        /* --- BOUND INFO CARD --- */
+        .bound-info-card {
+            background: rgba(10, 10, 20, 0.8);
+            width: 100%; max-width: 350px; padding: 20px; border-radius: 20px;
+            color: white; margin-bottom: 30px; box-shadow: 0 0 20px rgba(188, 19, 254, 0.2);
+            animation: fadeIn 0.8s ease; border: 1px solid var(--neon-pink);
+            text-align: left; position: relative; overflow: hidden;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { transform: scale(1); opacity: 1; } }
+
+        .status-label { 
+            font-size: 12px; font-weight: 600; opacity: 0.8; margin-bottom: 10px;
+            text-transform: uppercase; letter-spacing: 1px; color: var(--neon-pink);
+        }
+        .detail-row { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { font-weight: 500; font-size: 14px; color: #ccc; }
+        .detail-value { font-weight: bold; font-size: 14px; color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue); }
+        .not-bound { color: #ff4757; font-weight: bold; text-align: center; display: block; margin-top: 10px; text-shadow: 0 0 5px #ff4757; }
+
+        /* Card Styles */
+        .method-card {
+            background: rgba(255, 255, 255, 0.05); width: 100%; max-width: 350px;
+            padding: 25px; margin-bottom: 20px; border-radius: 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.1); cursor: pointer; transition: transform 0.2s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .method-card:hover { border-color: var(--neon-green); box-shadow: 0 0 20px rgba(10, 255, 104, 0.2); }
+        .method-card:active { transform: scale(0.96); }
+
+        .method-icon {
+            font-size: 30px; width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: black; margin-right: 15px;
+            background: linear-gradient(135deg, #f39c12, #e67e22); /* Binance Orange */
+            box-shadow: 0 0 10px #f39c12;
+        }
+
+        .method-text h3 { margin: 0; font-size: 18px; color: white; font-family: 'Orbitron'; }
+        .method-text p { margin: 5px 0 0; font-size: 12px; color: #aaa; }
+        .arrow-icon { color: var(--neon-blue); }
+
+        /* Full Screen Modal */
+        .fullscreen-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 5, 16, 0.95); z-index: 1000; flex-direction: column; animation: slideUp 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .modal-header {
+            background: rgba(255,255,255,0.05); padding: 20px; display: flex; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5); border-bottom: 1px solid var(--neon-blue);
+        }
+        .close-btn { font-size: 22px; cursor: pointer; color: var(--neon-pink); margin-right: 15px; }
+        .modal-title { font-size: 20px; font-weight: bold; color: white; font-family: 'Orbitron'; }
+        .form-content { padding: 30px 20px; flex: 1; }
+
+        /* Input Fields */
+        .input-bar {
+            background: rgba(0,0,0,0.5); padding: 15px; border-radius: 12px; margin-bottom: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.1); border: 1px solid var(--neon-blue);
+        }
+        .input-label { display: block; font-size: 12px; color: var(--neon-green); margin-bottom: 5px; font-weight: 600; text-transform: uppercase; }
+        .input-field { width: 100%; border: none; font-size: 16px; outline: none; background: transparent; color: white; font-family: 'Rajdhani'; font-weight: bold; }
+        
+        .error-msg { 
+            color: #ff4757; font-size: 14px; margin-top: -10px; margin-bottom: 20px; 
+            display: none; text-align: center; font-weight: bold; text-shadow: 0 0 5px #ff4757;
+        }
+
+        .save-btn {
+            width: 100%; padding: 18px; background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink));
+            color: white; border: none; border-radius: 50px; font-size: 18px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 0 20px rgba(188, 19, 254, 0.4); transition: 0.3s;
+            font-family: 'Orbitron';
+        }
+        .save-btn:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(0, 243, 255, 0.6); }
+
+        /* Loading & Success Overlay */
+        .loading-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 3000;
+            align-items: center; justify-content: center; flex-direction: column;
+            backdrop-filter: blur(5px);
+        }
+        .money-spinner {
+            font-size: 60px; color: #f39c12; margin-bottom: 25px; display: inline-block;
+            animation: spin-money 1.5s linear infinite; text-shadow: 0 0 20px #f39c12;
+        }
+        @keyframes spin-money { 0% { transform: perspective(1000px) rotateY(0deg); } 100% { transform: perspective(1000px) rotateY(360deg); } }
+        
+        .green-tick { 
+            font-size: 96px; color: var(--neon-green); margin-bottom: 20px; 
+            animation: scaleCheck 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-shadow: 0 0 20px var(--neon-green);
+        }
+        @keyframes scaleCheck { from {transform: scale(0);} to {transform: scale(1);} }
+
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <script>
+        // --- MANDATORY LOGIN CHECK ---
+        (function() {
+            const userData = sessionStorage.getItem('registeredUser');
+            if (!userData || userData === 'null' || userData === 'undefined' || userData === '{}' || userData === '') {
+                document.body.style.display = 'none'; 
+                window.location.href = 'login.html';
+                return;
+            }
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        })();
+    </script>
+
+    <a href="withdraw.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+
+    <div class="selection-container">
+        <h2 class="page-title">Bind Wallet</h2>
+        
+        <div id="boundStatusCard" class="bound-info-card">
+            <p class="status-label">CURRENT METHOD</p>
+            <div id="boundDetails">
+                <p class="not-bound">Loading Status...</p>
+            </div>
+        </div>
+
+        <div class="method-card" onclick="openForm()">
+            <div style="display: flex; align-items: center;">
+                <div class="method-icon icon-binance"><i class="fa-brands fa-bitcoin"></i></div>
+                <div class="method-text"><h3>Bind Binance Pay</h3><p>Enter Username & UID</p></div>
+            </div>
+            <i class="fa-solid fa-chevron-right arrow-icon"></i>
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="binanceModal">
+        <div class="modal-header">
+            <i class="fa-solid fa-arrow-left close-btn" onclick="closeForm()"></i>
+            <span class="modal-title">Bind Binance</span>
+        </div>
+        <div class="form-content">
+            <div class="input-bar">
+                <label class="input-label">Binance Username</label>
+                <input type="text" class="input-field" placeholder="Enter Username" id="binNameInput">
+            </div>
+            <div class="input-bar">
+                <label class="input-label">Binance ID (UID)</label>
+                <input type="number" class="input-field" placeholder="Enter UID" id="binUidInput">
+            </div>
+            
+            <div id="binError" class="error-msg">Please fill all fields!</div>
+            
+            <button class="save-btn" onclick="saveWallet()">SAVE INFO</button>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingScreen">
+        <div id="spinnerArea" style="text-align: center;">
+            <i class="fa-solid fa-coins money-spinner"></i>
+            <div style="font-size:18px;font-weight:600;color:white; font-family:'Orbitron'">VERIFYING...</div>
+        </div>
+        <div id="successArea" style="text-align: center; display:none;">
+            <i class="fa-solid fa-circle-check green-tick"></i>
+            <div style="font-size:18px;font-weight:600;color:var(--neon-green); font-family:'Orbitron'">BOUND SUCCESSFULLY!</div>
+        </div>
+    </div>
+
+    <script>
+        // --- MATRIX SYMBOL ANIMATION (INSTANT START) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        const symbolCount = 35; 
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            symbolContainer.appendChild(span);
+
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+
+        // --- Data Display Logic ---
+        document.addEventListener("DOMContentLoaded", function() {
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            const cardDetails = document.getElementById('boundDetails');
+            
+            if (!sessionData.email) return;
+
+            const userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userData = userArray.find(u => u.email === sessionData.email);
+
+
+            if (userData && userData.walletAddress) {
+                const match = userData.walletAddress.match(/Binance: (.*) \((.*)\)/);
+                
+                if (match) {
+                    const username = match[1];
+                    const uid = match[2];
+                    
+                    cardDetails.innerHTML = `
+                        <div class="detail-row">
+                            <span class="detail-label"><i class="fa-solid fa-user"></i> Username:</span>
+                            <span class="detail-value">${username}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label"><i class="fa-solid fa-id-card"></i> Binance ID:</span>
+                            <span class="detail-value">${uid}</span>
+                        </div>
+                    `;
+                } else {
+                     cardDetails.innerHTML = `<p class="not-bound">Bound: ${userData.walletAddress}</p>`;
+                }
+
+            } else {
+                cardDetails.innerHTML = `
+                    <p class="not-bound">
+                        <i class="fa-solid fa-circle-xmark"></i> NOT BOUND YET
+                    </p>
+                `;
+            }
+        });
+
+        // --- Modal Logic ---
+        function openForm() {
+            document.getElementById('binError').style.display = 'none';
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            const userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userData = userArray.find(u => u.email === sessionData.email);
+
+            if (userData && userData.walletAddress && userData.walletAddress.startsWith('Binance:')) {
+                const match = userData.walletAddress.match(/Binance: (.*) \((.*)\)/);
+                if (match) {
+                    document.getElementById('binNameInput').value = match[1];
+                    document.getElementById('binUidInput').value = match[2];
+                }
+            } else {
+                 document.getElementById('binNameInput').value = '';
+                 document.getElementById('binUidInput').value = '';
+            }
+
+            document.getElementById('binanceModal').style.display = 'flex';
+        }
+
+        function closeForm() {
+            document.getElementById('binanceModal').style.display = 'none';
+        }
+
+        function saveWallet() {
+            const nameInp = document.getElementById('binNameInput');
+            const uidInp = document.getElementById('binUidInput');
+            const errorEl = document.getElementById('binError');
+            
+            const name = nameInp.value.trim();
+            const uid = uidInp.value.trim();
+            
+            if (name === "" || uid === "") {
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            const userArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            const userIndex = userArray.findIndex(u => u.email === sessionData.email);
+            
+            if (userIndex === -1) { alert("Session Expired! Please login again."); return; }
+            
+            let storedUser = userArray[userIndex]; 
+            const newAddress = `Binance: ${name} (${uid})`;
+            storedUser.walletAddress = newAddress;
+            const updatedUserJSON = JSON.stringify(storedUser);
+            
+            localStorage.setItem('users', JSON.stringify(userArray)); 
+            sessionStorage.setItem('registeredUser', updatedUserJSON); 
+
+            closeForm();
+            
+            const loadingScreen = document.getElementById('loadingScreen');
+            loadingScreen.style.display = 'flex';
+            
+            setTimeout(() => {
+                document.getElementById('spinnerArea').style.display = 'none';
+                document.getElementById('successArea').style.display = 'block';
+                
+                setTimeout(() => {
+                    window.location.reload(); 
+                }, 2000);
+            }, 2000);
+        }
+    </script>
+
+</body>
+</html>

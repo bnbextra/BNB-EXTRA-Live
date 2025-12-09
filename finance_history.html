@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance History - BNB EXTRA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            color: white; padding-bottom: 20px; overflow-x: hidden;
+        }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.3; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* Security CSS */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in; }
+
+        .back-btn { 
+            position: absolute; top: 20px; left: 20px; color: var(--neon-blue); 
+            font-size: 22px; z-index: 10; text-decoration: none; 
+            filter: drop-shadow(0 0 5px var(--neon-blue));
+        }
+
+        /* --- Main Container --- */
+        .container {
+            width: 95%; max-width: 420px; margin-top: 60px;
+            background: rgba(15, 15, 30, 0.8); backdrop-filter: blur(15px);
+            border-radius: 20px; padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15); 
+            border: 1px solid var(--neon-blue); z-index: 5;
+        }
+
+        .page-title { 
+            text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 25px; 
+            font-family: 'Orbitron'; color: white; text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* --- Tabs --- */
+        .tabs { 
+            display: flex; background: rgba(0,0,0,0.5); border-radius: 15px; 
+            padding: 5px; margin-bottom: 25px; border: 1px solid var(--neon-blue);
+        }
+        .tab-btn {
+            flex: 1; padding: 12px; border: none; background: transparent; color: #ccc;
+            font-weight: 600; cursor: pointer; border-radius: 12px; transition: 0.3s;
+            font-family: 'Orbitron'; letter-spacing: 1px;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink)); 
+            color: white; box-shadow: 0 0 15px rgba(188, 19, 254, 0.4);
+        }
+
+        /* --- List --- */
+        .history-list { min-height: 300px; }
+        .empty-msg { text-align: center; color: #aaa; font-size: 14px; margin-top: 50px; font-family: 'Orbitron'; }
+
+        .record-item {
+            background: rgba(255, 255, 255, 0.05); color: white; padding: 15px;
+            border-radius: 15px; margin-bottom: 12px; display: flex;
+            align-items: flex-start; /* FIX 1: Align items to the top (Start) */
+            justify-content: space-between;
+            border: 1px solid rgba(255,255,255,0.1); transition: 0.3s;
+        }
+        .record-item:hover { 
+            transform: translateY(-2px); border-color: var(--neon-green); 
+            box-shadow: 0 0 10px rgba(10, 255, 104, 0.2); 
+        }
+
+        .rec-left { display: flex; align-items: flex-start; gap: 15px; } /* Align inner items to start */
+        
+        .rec-icon {
+            /* FIX 2: Fixed height and width to keep it round */
+            width: 45px; 
+            height: 45px; 
+            flex-shrink: 0; /* FIX 3: Prevents height from stretching */
+            align-self: flex-start; /* Ensures icon stays at the top/start */
+            margin-top: 0px; /* Adjust vertical alignment if needed */
+            
+            border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; color: black; font-size: 20px;
+            box-shadow: 0 0 10px rgba(255,255,255,0.2);
+        }
+        .icon-dep { background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+        .icon-with { background: #ff4757; color: white; box-shadow: 0 0 10px #ff4757; }
+
+        .rec-info { 
+            flex-grow: 1; /* Allows text to take up max space */
+        }
+        .rec-info h4 { margin: 0; font-size: 16px; color: white; font-weight: 700; font-family: 'Orbitron'; }
+        .rec-info span { font-size: 12px; color: #aaa; display: block; margin-top: 2px; }
+
+        .rec-right { text-align: right; }
+        .amount { font-size: 16px; font-weight: 800; display: block; margin-bottom: 4px; font-family: 'Rajdhani'; }
+        
+        .status { 
+            font-size: 10px; padding: 3px 10px; border-radius: 20px; 
+            color: black; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;
+            font-family: 'Orbitron';
+        }
+        
+        .status.success, .status.approved { background: var(--neon-green); box-shadow: 0 0 5px var(--neon-green); }
+        .status.pending { background: #f39c12; color: white; box-shadow: 0 0 5px #f39c12; }
+        .status.failed, .status.rejected { background: #ff4757; color: white; box-shadow: 0 0 5px #ff4757; }
+
+        .amt-plus { color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); }
+        .amt-minus { color: #ff4757; text-shadow: 0 0 5px #ff4757; }
+
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <script>
+        // --- MANDATORY LOGIN CHECK ---
+        (function() {
+            const userData = sessionStorage.getItem('registeredUser');
+            if (!userData || userData === 'null' || userData === 'undefined' || userData === '{}' || userData === '') {
+                document.body.style.display = 'none'; 
+                window.location.href = 'login.html';
+                return;
+            }
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        })();
+    </script>
+
+    <a href="me.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+
+    <div class="container">
+        <h1 class="page-title">Finance History</h1>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('Deposit')" id="btn-dep">Deposits</button>
+            <button class="tab-btn" onclick="switchTab('Withdraw')" id="btn-with">Withdrawals</button>
+        </div>
+
+        <div class="history-list" id="list-container">
+            </div>
+    </div>
+
+    <script>
+        // --- MATRIX SYMBOL ANIMATION (INSTANT START) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        const symbolCount = 35; 
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            symbolContainer.appendChild(span);
+
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+        
+        let allHistory = [];
+        let currentFilter = 'Deposit';
+        let currentUserID = null;
+
+        // Initial Load
+        document.addEventListener("DOMContentLoaded", function() {
+            const sessionUser = JSON.parse(sessionStorage.getItem('registeredUser'));
+            if (sessionUser && sessionUser.uid) {
+                currentUserID = sessionUser.uid;
+            }
+            
+            refreshData();
+        });
+        
+        function refreshData() {
+            allHistory = JSON.parse(localStorage.getItem('txHistory') || '[]');
+            renderList();
+        }
+
+
+        function switchTab(type) {
+            currentFilter = type;
+            document.getElementById('btn-dep').classList.toggle('active', type === 'Deposit');
+            document.getElementById('btn-with').classList.toggle('active', type === 'Withdraw');
+            renderList();
+        }
+
+        function renderList() {
+            const container = document.getElementById('list-container');
+            container.innerHTML = ''; 
+            
+            // 1. Filter by Type and User UID
+            let rawData = allHistory.filter(item => 
+                item.type === currentFilter && item.uid === currentUserID
+            );
+
+            // 2. DEDUPLICATION LOGIC
+            const finalizedItems = rawData.filter(i => i.status !== 'Pending');
+            const pendingItems = rawData.filter(i => i.status === 'Pending');
+            
+            const filteredPending = pendingItems.filter(pItem => {
+                const hasFinalized = finalizedItems.some(fItem => fItem.amount === pItem.amount);
+                return !hasFinalized; 
+            });
+            
+            let dataToShow = [...finalizedItems, ...filteredPending];
+
+
+            // 3. Sort by Date (Newest first)
+            dataToShow.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (dataToShow.length === 0) {
+                container.innerHTML = `<div class="empty-msg">No ${currentFilter.toLowerCase()} records found.</div>`;
+                return;
+            }
+
+            dataToShow.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'record-item';
+                
+                const isDeposit = item.type === 'Deposit';
+                const iconClass = isDeposit ? 'icon-dep' : 'icon-with';
+                const iconSymbol = isDeposit ? 'fa-arrow-down' : 'fa-arrow-up';
+                const amtClass = isDeposit ? 'amt-plus' : 'amt-minus';
+                
+                const title = (item.details && item.details !== 'undefined') ? item.details : item.type; 
+
+                const amount = item.amount.toString().replace('+','').replace('-','').replace('$',''); 
+                
+                let statusText = item.status || 'Pending';
+                if (statusText === 'Approved') statusText = 'Success'; 
+                if (statusText === 'Rejected') statusText = 'Failed';
+                
+                const statusClass = statusText.toLowerCase();
+
+                div.innerHTML = `
+                    <div class="rec-left">
+                        <div class="rec-icon ${iconClass}"><i class="fa-solid ${iconSymbol}"></i></div>
+                        <div class="rec-info">
+                            <h4>${title}</h4>
+                            <span>${item.date}</span>
+                        </div>
+                    </div>
+                    <div class="rec-right">
+                        <span class="amount ${amtClass}">$${amount}</span>
+                        <span class="status ${statusClass}">${statusText}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+    </script>
+
+</body>
+</html>

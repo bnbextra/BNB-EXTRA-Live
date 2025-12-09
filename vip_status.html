@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My VIP Status</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --card-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg'); 
+            background-size: cover; background-position: center; background-attachment: fixed; 
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center; 
+            padding-bottom: 100px; color: white; overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Security CSS */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.4s ease-in; }
+
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-blue); font-family: 'Orbitron', monospace;
+            opacity: 0.3; font-size: 14px; text-shadow: 0 0 5px var(--neon-blue);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* --- Header --- */
+        .header {
+            z-index: 10; margin-top: 30px; margin-bottom: 20px; text-align: center;
+            animation: slideDown 0.8s ease;
+        }
+        .header h1 { 
+            font-size: 28px; font-weight: 800; text-shadow: 0 0 10px var(--neon-blue); 
+            font-family: 'Orbitron'; letter-spacing: 2px;
+        }
+        .header p { color: #aaa; font-size: 14px; }
+
+        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* --- VIP Card Container --- */
+        .plans-container {
+            width: 90%; max-width: 450px; z-index: 10;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        /* --- VIP Card Style --- */
+        .vip-card {
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);
+            border-radius: 20px; padding: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+            animation: fadeInUp 0.5s ease backwards;
+        }
+
+        /* ACTIVE PLAN STYLE (Highlighted) */
+        .vip-card.active-plan {
+            background: rgba(10, 255, 104, 0.1);
+            border: 2px solid var(--neon-green);
+            box-shadow: 0 0 25px rgba(10, 255, 104, 0.3);
+            transform: scale(1.05);
+        }
+        .vip-card.active-plan::after {
+            content: 'CURRENT'; position: absolute; top: 0; right: 0;
+            background: var(--neon-green); color: #000; font-size: 10px; font-weight: bold;
+            padding: 5px 10px; border-bottom-left-radius: 15px; font-family: 'Orbitron';
+        }
+
+        /* Card Content */
+        .card-left { display: flex; align-items: center; gap: 15px; }
+        .vip-icon {
+            width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; background: rgba(0,0,0,0.3); color: #fff;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .active-plan .vip-icon { 
+            background: var(--neon-green); color: #000; box-shadow: 0 0 10px var(--neon-green); border: none;
+        }
+
+        .card-info h3 { font-size: 18px; margin-bottom: 2px; font-family: 'Orbitron'; }
+        .card-info span { font-size: 12px; color: #aaa; }
+        .active-plan .card-info span { color: #fff; }
+
+        .card-right { text-align: right; }
+        .price { font-size: 16px; font-weight: bold; color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue); }
+        .status-text { font-size: 12px; color: #555; }
+        .active-plan .status-text { color: var(--neon-green); font-weight: bold; text-shadow: 0 0 5px var(--neon-green); }
+
+        /* --- STICKY UPGRADE BUTTON --- */
+        .upgrade-container {
+            position: fixed; bottom: 20px; left: 0; right: 0; z-index: 100;
+            display: flex; justify-content: center; width: 100%;
+        }
+        .upgrade-btn {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-pink));
+            color: white; padding: 15px 40px; border-radius: 50px;
+            font-size: 16px; font-weight: bold; text-decoration: none;
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.4);
+            transition: 0.3s; display: flex; align-items: center; gap: 10px;
+            animation: pulseBtn 2s infinite; font-family: 'Orbitron';
+        }
+        .upgrade-btn:hover { transform: translateY(-5px); box-shadow: 0 0 30px rgba(0, 243, 255, 0.6); }
+
+        @keyframes pulseBtn { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .vip-card:nth-child(1) { animation-delay: 0.1s; }
+        .vip-card:nth-child(2) { animation-delay: 0.2s; }
+        .vip-card:nth-child(3) { animation-delay: 0.3s; }
+        .vip-card:nth-child(4) { animation-delay: 0.4s; }
+        .vip-card:nth-child(5) { animation-delay: 0.5s; }
+
+        .back-btn { 
+            position: absolute; top: 20px; left: 20px; color: var(--neon-blue); 
+            font-size: 22px; z-index: 20; filter: drop-shadow(0 0 5px var(--neon-blue));
+        }
+
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <script>
+        // --- MANDATORY LOGIN CHECK ---
+        (function() {
+            const userData = sessionStorage.getItem('registeredUser');
+            if (!userData || userData === 'null' || userData === 'undefined' || userData === '{}' || userData === '') {
+                document.body.style.display = 'none'; 
+                window.location.href = 'login.html';
+                return;
+            }
+            document.body.style.visibility = 'visible';
+            document.body.style.opacity = '1';
+        })();
+    </script>
+
+    <a href="me.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+
+    <div class="header">
+        <h1>VIP Status</h1>
+        <p>Your Current Level & Benefits</p>
+    </div>
+
+    <div class="plans-container" id="plansList">
+        
+        <div class="vip-card" id="card-level0">
+            <div class="card-left">
+                <div class="vip-icon"><i class="fa-solid fa-user"></i></div>
+                <div class="card-info">
+                    <h3>Free User</h3>
+                    <span>Level 0</span>
+                </div>
+            </div>
+            <div class="card-right">
+                <div class="price">Free</div>
+                <div class="status-text" id="status-level0">Inactive</div>
+            </div>
+        </div>
+
+        <div class="vip-card" id="card-vip1">
+            <div class="card-left">
+                <div class="vip-icon"><i class="fa-solid fa-medal"></i></div>
+                <div class="card-info">
+                    <h3>Bronze VIP</h3>
+                    <span>Daily Profit: 10%</span>
+                </div>
+            </div>
+            <div class="card-right">
+                <div class="price">$5.00</div>
+                <div class="status-text" id="status-vip1">Locked</div>
+            </div>
+        </div>
+
+        <div class="vip-card" id="card-vip2">
+            <div class="card-left">
+                <div class="vip-icon"><i class="fa-solid fa-award"></i></div>
+                <div class="card-info">
+                    <h3>Silver VIP</h3>
+                    <span>Daily Profit: 12%</span>
+                </div>
+            </div>
+            <div class="card-right">
+                <div class="price">$10.00</div>
+                <div class="status-text" id="status-vip2">Locked</div>
+            </div>
+        </div>
+
+        <div class="vip-card" id="card-vip3">
+            <div class="card-left">
+                <div class="vip-icon"><i class="fa-solid fa-crown"></i></div>
+                <div class="card-info">
+                    <h3>Gold VIP</h3>
+                    <span>Daily Profit: 16%</span>
+                </div>
+            </div>
+            <div class="card-right">
+                <div class="price">$25.00</div>
+                <div class="status-text" id="status-vip3">Locked</div>
+            </div>
+        </div>
+
+        <div class="vip-card" id="card-vip4">
+            <div class="card-left">
+                <div class="vip-icon"><i class="fa-solid fa-gem"></i></div>
+                <div class="card-info">
+                    <h3>Platinum VIP</h3>
+                    <span>Daily Profit: 20%</span>
+                </div>
+            </div>
+            <div class="card-right">
+                <div class="price">$50.00</div>
+                <div class="status-text" id="status-vip4">Locked</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="upgrade-container">
+        <a href="plans.html" class="upgrade-btn">
+            <i class="fa-solid fa-rocket"></i> UPGRADE PLAN
+        </a>
+    </div>
+
+    <script>
+        // --- MATRIX SYMBOL ANIMATION (INSTANT START) ---
+        const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+        const symbolContainer = document.getElementById('symbolContainer');
+        const symbolCount = 35; 
+
+        function createSymbol(isInitial = false) {
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            symbolContainer.appendChild(span);
+
+            setTimeout(() => {
+                span.remove();
+            }, duration * 1000);
+        }
+
+        for(let i=0; i<symbolCount; i++) {
+            createSymbol(true); 
+        }
+
+        setInterval(() => {
+            createSymbol(false);
+        }, 500); 
+
+        // --- Active Plan Logic ---
+        document.addEventListener("DOMContentLoaded", function() {
+            // Read active session data
+            const sessionData = JSON.parse(sessionStorage.getItem('registeredUser') || '{}');
+            const userEmail = sessionData.email;
+
+            if (!userEmail) return; 
+
+            // FIX: Read permanent data
+            const storedUserArray = JSON.parse(localStorage.getItem('users') || '[]');
+            const userData = storedUserArray.find(u => u.email === userEmail); 
+            
+            let currentLevel = "Level 0"; 
+            if (userData && userData.vipLevel) {
+                currentLevel = userData.vipLevel;
+            }
+
+            const levelMap = {
+                "Level 0": "level0",
+                "VIP 1": "vip1",
+                "VIP 2": "vip2",
+                "VIP 3": "vip3",
+                "VIP 4": "vip4"
+            };
+
+            document.querySelectorAll('.vip-card').forEach(c => {
+                c.classList.remove('active-plan');
+                c.style.opacity = "0.7"; 
+            });
+
+            const activeId = levelMap[currentLevel] || "level0";
+            const activeCard = document.getElementById(`card-${activeId}`);
+            const activeStatus = document.getElementById(`status-${activeId}`);
+
+            if (activeCard) {
+                activeCard.classList.add('active-plan');
+                activeCard.style.opacity = "1";
+                if(activeStatus) activeStatus.innerHTML = '<i class="fa-solid fa-check-circle"></i> Active';
+            }
+        });
+    </script>
+
+</body>
+</html>

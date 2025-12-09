@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Security Reset</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CYBER NEON THEME VARIABLES --- */
+        :root {
+            --bg-dark: #050510;
+            --neon-blue: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-green: #0aff68;
+            --card-border: 1px solid rgba(0, 243, 255, 0.3);
+            --error-color: #ff4757;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Dark Overlay + Background Image */
+            background-image: 
+                linear-gradient(rgba(5, 5, 16, 0.9), rgba(5, 5, 16, 0.95)),
+                url('https://i.ibb.co/b5LxrmtG/Picsart-25-03-11-23-18-38-585.jpg');
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px; overflow-x: hidden;
+            color: white;
+        }
+        
+        /* --- SYMBOL ANIMATION LAYER --- */
+        .symbol-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .symbol {
+            position: absolute; color: var(--neon-green); font-family: 'Orbitron', monospace;
+            opacity: 0.3; font-size: 14px; text-shadow: 0 0 5px var(--neon-green);
+            animation: fall linear forwards; 
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+
+        /* --- RESET BOX --- */
+        .reset-box {
+            background: rgba(15, 15, 30, 0.85); backdrop-filter: blur(15px); 
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px; border-radius: 25px;
+            text-align: center; width: 100%; max-width: 400px;
+            box-shadow: 0 0 40px rgba(0, 243, 255, 0.2); 
+            border: var(--card-border);
+            position: relative; z-index: 10;
+        }
+
+        h2 { 
+            margin-bottom: 25px; color: var(--neon-pink); font-family: 'Orbitron';
+            font-weight: 700; font-size: 24px; 
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+        
+        /* Input Wrapper and Labels */
+        .input-wrapper { position: relative; margin-bottom: 20px; }
+        .input-wrapper i.fa-solid {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            color: var(--neon-blue); font-size: 18px; z-index: 2; 
+            pointer-events: none;
+        }
+        label { 
+            display: block; margin-bottom: 8px; color: var(--neon-green); 
+            font-size: 13px; font-weight: 600; padding-left: 5px; 
+            text-shadow: 0 0 3px var(--neon-green);
+            text-align: left;
+            font-family: 'Orbitron';
+        }
+
+        /* Input Styling */
+        input {
+            width: 100%; padding: 14px 14px 14px 45px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 12px; font-size: 15px; 
+            background: rgba(0, 0, 0, 0.4); color: white;
+            outline: none; box-sizing: border-box; 
+            font-family: 'Rajdhani'; font-weight: bold;
+        }
+        input:focus { 
+            border-color: var(--neon-pink); 
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.3);
+        }
+
+        /* Button Styling */
+        button {
+            width: 100%; padding: 14px; 
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-blue));
+            border: none; color: white; font-weight: bold; border-radius: 12px; cursor: pointer;
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.4); 
+            transition: all 0.3s;
+            text-transform: uppercase; letter-spacing: 1px;
+            font-family: 'Orbitron';
+            margin-top: 15px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 0 25px var(--neon-blue); }
+        
+        /* Status Messages (NEON DYNAMIC) */
+        .status-msg { 
+            font-size: 14px; margin-top: 15px; padding: 12px; 
+            border-radius: 10px; font-weight: 600; display: none; 
+            font-family: 'Orbitron';
+        }
+        .error { 
+            background: rgba(255, 71, 87, 0.15); 
+            border: 1px solid var(--error-color); 
+            color: #ffcccc; 
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.3);
+        }
+        .success { 
+            background: rgba(10, 255, 104, 0.15); 
+            border: 1px solid var(--neon-green); 
+            color: #d1ffdb; 
+            box-shadow: 0 0 10px rgba(10, 255, 104, 0.3);
+        }
+
+        /* Step Management */
+        .step-section { display: none; animation: slideIn 0.3s ease-out; }
+        .step-section p { color: #aaa; font-size: 13px; margin-bottom: 20px; }
+        
+        /* Back Button */
+        .back-to-login { 
+            position: absolute; top: 20px; left: 20px; color: var(--neon-blue); 
+            font-size: 16px; text-decoration: none; 
+            transition: 0.3s; z-index: 11;
+        }
+        .back-to-login:hover { color: var(--neon-pink); }
+    </style>
+</head>
+<body>
+    
+    <div class="symbol-container" id="symbolContainer"></div>
+
+    <a href="admin_login.html" class="back-to-login"><i class="fa-solid fa-arrow-left"></i> Back to Login</a>
+    
+    <div class="reset-box">
+        <h2 id="titleHeader">Step 1: Verify Username</h2>
+        <div class="status-msg error" id="statusMsg"></div>
+
+        <div id="step1" class="step-section">
+            <p>Enter your admin username to start the highly secure reset process.</p>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="resetUser" placeholder="Username">
+            </div>
+            <button onclick="processStep1()">Next Step <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+        <div id="step2" class="step-section">
+            <p>Enter the Master Security PIN for second-factor verification.</p>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-key"></i>
+                <input type="password" id="resetPin" placeholder="Enter Master Pin">
+            </div>
+            <button onclick="processStep2()"><i class="fa-solid fa-lock"></i> Verify PIN</button>
+        </div>
+
+        <div id="step3" class="step-section">
+            <p>Verification successful. Secure your account with a strong new password.</p>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="newPass" placeholder="Enter new password">
+            </div>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="confirmNewPass" placeholder="Confirm new password">
+            </div>
+            <button onclick="processStep3()" style="background: linear-gradient(135deg, var(--neon-green), var(--neon-blue));"><i class="fa-solid fa-check"></i> Reset Password</button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let tempUsername = ''; 
+
+        // --- SYMBOL ANIMATION LOGIC ---
+        function createSymbol(isInitial = false) {
+            const container = document.getElementById('symbolContainer');
+            if (!container) return; 
+
+            const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+            const span = document.createElement('span');
+            span.classList.add('symbol');
+            span.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            span.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 15 + 10; 
+            span.style.animationDuration = duration + 's';
+            span.style.fontSize = Math.random() * 14 + 10 + 'px';
+            
+            if (isInitial) {
+                const negativeDelay = Math.random() * duration * -1;
+                span.style.animationDelay = `${negativeDelay}s`;
+            } else {
+                span.style.animationDelay = '0s';
+            }
+
+            container.appendChild(span);
+            setTimeout(() => { span.remove(); }, duration * 1000);
+        }
+
+        // --- HELPER FUNCTION: GET ADMIN CREDENTIALS (ROBUST) ---
+        function getAdminCreds() {
+            let storedCreds;
+            try {
+                storedCreds = JSON.parse(localStorage.getItem('adminCreds'));
+            } catch (e) {
+                storedCreds = null;
+            }
+            
+            // Ensure Master PIN is included if absent due to older saved data
+            const defaultCreds = { username: 'admin', password: '123', resetPin: '000000' };
+            
+            const currentCreds = {
+                username: storedCreds && storedCreds.username ? String(storedCreds.username).trim() : defaultCreds.username,
+                password: storedCreds && storedCreds.password ? storedCreds.password : defaultCreds.password,
+                resetPin: storedCreds && storedCreds.resetPin ? String(storedCreds.resetPin).trim() : defaultCreds.resetPin
+            };
+            return currentCreds;
+        }
+
+        // --- UI MANAGEMENT ---
+        function showStatus(message, type = 'error') {
+            const statusEl = document.getElementById('statusMsg');
+            statusEl.innerText = message;
+            statusEl.className = `status-msg ${type}`;
+            statusEl.style.display = 'block';
+            setTimeout(() => { statusEl.style.display = 'none'; }, 4000);
+        }
+
+        function showStep(stepNum) {
+            document.querySelectorAll('.step-section').forEach(el => el.style.display = 'none');
+            const stepEl = document.getElementById(`step${stepNum}`);
+            const titleEl = document.getElementById('titleHeader');
+            
+            if (stepEl) {
+                stepEl.style.display = 'block';
+                currentStep = stepNum;
+                
+                if (stepNum === 1) titleEl.innerText = 'Step 1: Verify Username';
+                if (stepNum === 2) titleEl.innerText = 'Step 2: Enter Master Code';
+                if (stepNum === 3) titleEl.innerText = 'Step 3: Set New Password';
+            }
+        }
+        
+        // --- STEP 1 LOGIC: Verify Username ---
+        function processStep1() {
+            const user = document.getElementById('resetUser').value.trim();
+            if (!user) {
+                showStatus('Please enter the Admin Username.', 'error');
+                return;
+            }
+
+            const adminCreds = getAdminCreds();
+            
+            // Case-Insensitive Check for Username
+            if (user.toLowerCase() === adminCreds.username.toLowerCase()) {
+                tempUsername = user; // Save the verified username
+                showStep(2); // Go to Step 2
+                showStatus('Username verified. Proceeding to PIN verification.', 'success');
+            } else {
+                showStatus('Invalid Username. Please try again.', 'error');
+            }
+        }
+
+        // --- STEP 2 LOGIC: Verify Master Code ---
+        function processStep2() {
+            const pin = document.getElementById('resetPin').value.trim();
+            if (!pin) {
+                showStatus('Please enter the Master Reset PIN.', 'error');
+                return;
+            }
+            
+            const adminCreds = getAdminCreds();
+            
+            // Check PIN against the robustly loaded PIN
+            if (pin === adminCreds.resetPin) {
+                showStep(3); // Go to Step 3
+                showStatus('PIN verified successfully. You can now set a new password.', 'success');
+            } else {
+                showStatus('Invalid Master Reset PIN. Default PIN is 000000.', 'error');
+            }
+        }
+
+        // --- STEP 3 LOGIC: Set New Password ---
+        function processStep3() {
+            const newPass = document.getElementById('newPass').value.trim();
+            const confirmPass = document.getElementById('confirmNewPass').value.trim();
+
+            if (!newPass || !confirmPass) {
+                showStatus('Both password fields are required.', 'error');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showStatus('New password and confirmation do not match.', 'error');
+                return;
+            }
+            if (newPass.length < 3) {
+                showStatus('New password must be at least 3 characters long.', 'error');
+                return;
+            }
+
+            // Get the stored object
+            let storedObject = JSON.parse(localStorage.getItem('adminCreds'));
+            if (!storedObject) storedObject = {};
+
+            // Update credentials using the username verified in Step 1
+            storedObject.password = newPass;
+            storedObject.username = tempUsername; 
+            
+            localStorage.setItem('adminCreds', JSON.stringify(storedObject));
+            
+            showStatus('Password successfully reset! Redirecting to login...', 'success');
+            
+            // Redirect to login after a delay
+            setTimeout(() => {
+                window.location.href = 'admin_login.html';
+            }, 2000);
+        }
+
+        // Initialize the first step and animation on load
+        document.addEventListener("DOMContentLoaded", function() {
+            showStep(1);
+            const symbols = ['$', '£', '€', '₿', 'Ξ', '¥', '₽', '%', '₹', '₦'];
+            const symbolCount = 35; 
+            
+            const container = document.getElementById('symbolContainer');
+            if (container) {
+                 for(let i=0; i<symbolCount; i++) createSymbol(true); 
+                 setInterval(() => { createSymbol(false); }, 500); 
+            }
+        });
+
+    </script>
+</body>
+</html>
