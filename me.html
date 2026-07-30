@@ -66,9 +66,10 @@
             width: 90%; max-width: 400px;
             background: rgba(15, 15, 30, 0.8); backdrop-filter: blur(15px);
             border-radius: 20px; padding: 25px;
+            
             box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
             border: 1px solid var(--neon-blue);
-            margin-top: 40px; animation: slideUp 0.6s ease; z-index: 5;
+            margin-top: 60px; animation: slideUp 0.6s ease; z-index: 5;
         }
         @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
@@ -203,7 +204,7 @@
         <div class="balance-row">
             <div class="balance-card">
                 <span>Account Balance</span>
-                <strong id="displayBalance">$0.00</strong>
+                <strong id="userBalance">$0.00</strong>
             </div>
             <div class="balance-card">
                 <span>Total Earnings</span>
