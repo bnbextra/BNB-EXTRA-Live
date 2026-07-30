@@ -54,7 +54,7 @@
 
         /* --- Announcement Banner --- */
         .announcement-banner {
-            position: fixed; top: 5px; left: 5px; right: 5px; border-radius: 20px;
+            position: fixed; top: 5px; left: 5px; right: 5px; border-radius: 25px;
             background: linear-gradient(90deg, rgba(5,5,16,0.9), rgba(188, 19, 254, 0.2));
             border: 1px solid var(--neon-blue);
             color: var(--neon-green); padding: 12px 0; z-index: 1000;
@@ -73,9 +73,12 @@
             background: rgba(15, 15, 30, 0.8); backdrop-filter: blur(15px);
             border-radius: 20px; padding: 25px; margin-top: 20px;
             box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
-            border: 1px solid var(--neon-blue);
+            border: 1px solid var(--neon-blue); 
+            animation: slideUp 0.6s ease;
             z-index: 10;
         }
+        
+              @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
         .header { text-align: center; margin-bottom: 20px; }
         .header h1 { 
@@ -290,7 +293,7 @@
             // 1. Load User Balance
             const userData = JSON.parse(sessionStorage.getItem('registeredUser'));
             if (userData) {
-                document.getElementById('displayBalance').textContent = userData.balance || "0.00";
+                document.getElementById('displayBalance').textContent = "$" + (userData.balance || "0.00");
             }
         });
 
