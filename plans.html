@@ -290,7 +290,7 @@
             // 1. Load User Balance
             const userData = JSON.parse(sessionStorage.getItem('registeredUser'));
             if (userData) {
-                document.getElementById('userBalance').textContent = userData.balance || "0.00";
+                document.getElementById('displayBalance').textContent = userData.balance || "0.00";
             }
         });
 
